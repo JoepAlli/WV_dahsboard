@@ -211,7 +211,7 @@ const VERWACHT = {
 
   await page.click('.tab-btn[data-tab="prognose"]');
   await page.waitForTimeout(600);
-  await page.screenshot({ path: '/tmp/claude-0/liggenblijvers.png', fullPage: true });
+  await page.screenshot({ path: require('path').join(require('os').tmpdir(), 'liggenblijvers.png'), fullPage: true });
 
   console.log(errs.length ? '\nFOUTEN IN DE PAGINA:\n' + errs.join('\n') : '\nGeen paginafouten.');
   console.log(fouten === 0 && errs.length === 0 ? '\nALLES GOED' : `\n${fouten} controle(s) mislukt`);

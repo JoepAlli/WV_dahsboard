@@ -116,7 +116,7 @@ const VERWACHT = { instroomPW: '5.0', opgelostPW: '3.0', achterPW: '2.0', capaci
   check('en het papieren tekort is nu gelijk aan de gemeten achterstand',
     koppen2[1].includes(`${VERWACHT.achterPW} te kort`), true);
 
-  await page.screenshot({ path: '/tmp/claude-0/tempo_uitleg.png', fullPage: true });
+  await page.screenshot({ path: require('path').join(require('os').tmpdir(), 'tempo_uitleg.png'), fullPage: true });
 
   console.log(errs.length ? '\nFOUTEN IN DE PAGINA:\n' + errs.join('\n') : '\nGeen paginafouten.');
   console.log(fouten === 0 && errs.length === 0 ? '\nALLES GOED' : `\n${fouten} controle(s) mislukt`);

@@ -120,7 +120,7 @@ const perWeek = (n, d) => ((n / d) * 7).toFixed(1);
   console.log('   tegel:', instroomTegel);
   check('tegel splitst nieuw en terug', /nieuw,.*terug/.test(instroomTegel), true);
 
-  await page.screenshot({ path: 'maand_tempo.png', fullPage: true });
+  await page.screenshot({ path: require('path').join(require('os').tmpdir(), 'maand_tempo.png'), fullPage: true });
 
   console.log(errs.length ? '\nFOUTEN IN DE PAGINA:\n' + errs.join('\n') : '\nGeen paginafouten.');
   console.log(fouten === 0 && errs.length === 0 ? '\nALLES GOED' : `\n${fouten} controle(s) mislukt`);

@@ -1,0 +1,11 @@
+# Screenshots van de tests horen in de tijdelijke map van het systeem,
+# niet in de projectmap. Mocht er toch een in de projectmap landen, dan
+# blijft die hiermee buiten Git.
+*.png
+
+# Geëxporteerde data en teamexports bevatten namen en adressen van
+# collega's en klanten. Die horen nooit in Git. Zie OVERDRACHT.md §5.
+nus-data.json
+nus-instellingen.json
+nus-dashboard-team*.html
+data/

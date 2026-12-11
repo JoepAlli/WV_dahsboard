@@ -214,7 +214,7 @@ const dubbelBlok = (o) => blok(o, 60, '3000999-EL', 'Hooigracht 12');
 
   await page.click('.tab-btn[data-tab="data"]');
   await page.waitForTimeout(500);
-  await page.screenshot({ path: '/tmp/claude-0/werklijst.png', fullPage: true });
+  await page.screenshot({ path: require('path').join(require('os').tmpdir(), 'werklijst.png'), fullPage: true });
 
   console.log(errs.length ? '\nFOUTEN IN DE PAGINA:\n' + errs.join('\n') : '\nGeen paginafouten.');
   console.log(fouten === 0 && errs.length === 0 ? '\nALLES GOED' : `\n${fouten} controle(s) mislukt`);

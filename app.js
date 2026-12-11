@@ -1149,10 +1149,6 @@ function backupVergelijking(backup) {
   };
 }
 
-async function importBackup(file) {
-  const backup = await leesBackup(file);
-  await pasBackupToe(backup);
-}
 
 async function pasBackupToe(backup) {
   if (Array.isArray(backup.ovSnapshots)) await saveSnapshots(backup.ovSnapshots);
@@ -1195,8 +1191,6 @@ function enrichWithCarriedForwardOvFields(storingen, priorSnapshots) {
 
 /* ---------- Derived helpers ---------- */
 
-function regioOf(s) { return s.city || 'Onbekend'; }
-
 // Regio wordt bepaald door de gebiedscode die voor de storing stond in de
 // paste: ZZE9 en ZZE10 (A/B) zijn Regio Haarlem, ZZE5 t/m ZZE8 (A/B) zijn
 // Regio Leiden. Alles wat daar niet in past — een ontbrekende code, een nieuw
@@ -1216,6 +1210,7 @@ function gebiedsNummerOf(gebiedscode) {
   const m = (gebiedscode || '').toUpperCase().match(/^ZZE\s*(\d+)/);
   return m ? parseInt(m[1], 10) : null;
 }
+
 function regioGroupOf(s) {
   const nr = gebiedsNummerOf(s.gebiedscode);
   if (nr === null) return 'Overig';
@@ -4667,18 +4662,6 @@ function werklijstVerloopTekst(r) {
   return verloop.map(k => WERK_REDEN_BIJ_KEY[k].label).join('; ');
 }
 
-// Dezelfde tekst als op het label, maar zonder opmaak. Eén bron, zodat het
-// gekopieerde bestand niet iets anders zegt dan het scherm.
-function werkRedenTekst(r, key) {
-  const rd = WERK_REDEN_BIJ_KEY[key];
-  const d = r.details[key] || {};
-  if ((key === 'teLangStatus' || key === 'teLangTraject') && d.over > 0) return `${rd.label} +${d.over}d`;
-  if (key === 'voorbijgestreefd' && d.voorbij) return `${rd.label} ${d.voorbij}x`;
-  if ((key === 'zelfdeAdres' || key === 'dubbeleMelding') && d.anderen && d.anderen.length) {
-    return `${rd.label} met ${d.anderen.join(', ')}`;
-  }
-  return rd.label;
-}
 
 function renderWerklijstCard() {
   const kaart = document.getElementById('werklijst-card');
@@ -5603,14 +5586,6 @@ function normBalkHtml(perStatus, traject) {
   return `<div class="norm-balk">${vakken.join('')}</div>`;
 }
 
-// Welke regels horen bij het actieve vak? Bij "hele traject" alles wat over de
-// 12 dagen heen is; bij een status alleen wat in díé status te lang staat.
-function stagnatieGefilterd(rijen) {
-  const f = state.stagnatieFilter;
-  if (!f) return rijen;
-  if (f === 'traject') return rijen.filter(r => r.teLangTraject);
-  return rijen.filter(r => r.ovStatus === f && r.teLangStatus);
-}
 
 function renderStagnatieCard() {
   const container = document.getElementById('stagnatie-body');

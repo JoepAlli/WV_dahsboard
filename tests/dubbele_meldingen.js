@@ -162,7 +162,7 @@ const VERWACHT = { adressen: 2, orders: 4, zelfdeAsset: 1, totaal: 8 };
 
   await page.click('.tab-btn[data-tab="historie"]');
   await page.waitForTimeout(500);
-  await page.screenshot({ path: '/tmp/claude-0/dubbel.png', fullPage: true });
+  await page.screenshot({ path: require('path').join(require('os').tmpdir(), 'dubbel.png'), fullPage: true });
 
   console.log(errs.length ? '\nFOUTEN IN DE PAGINA:\n' + errs.join('\n') : '\nGeen paginafouten.');
   console.log(fouten === 0 && errs.length === 0 ? '\nALLES GOED' : `\n${fouten} controle(s) mislukt`);
