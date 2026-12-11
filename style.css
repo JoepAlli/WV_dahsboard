@@ -1343,6 +1343,19 @@ tr.detail-row > td {
 }
 .kaart-uitleg { margin-bottom: 0.6rem; }
 
+/* Het bouwstempel onderaan de zijbalk. Zonder dit kan niemand zien of de
+   kopie in de gedeelde map nog de laatste is — en dat merk je pas als iemand
+   iets mist dat er allang in zit. Rustig vormgegeven: het is een kenmerk,
+   geen melding. */
+.bouwstempel {
+  margin-top: auto;
+  padding: 0.9rem 1rem 0.2rem;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--surface-1) 55%, transparent);
+  letter-spacing: 0.01em;
+}
+
 /* De opstartfoutbalk. Bovenaan en over de volle breedte, want als deze
    verschijnt is er iets wezenlijk mis en moet het niet te missen zijn. */
 .opstart-fout {

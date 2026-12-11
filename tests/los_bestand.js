@@ -61,6 +61,14 @@ Datum uitvoering onbekend`;
   check('dus het tabblad Invoer is er', await page.$eval('.tab-btn[data-tab="invoer"]', e => !e.classList.contains('hidden')), true);
   check('en Instellingen ook', await page.$eval('.tab-btn[data-tab="settings"]', e => !e.classList.contains('hidden')), true);
 
+  console.log('\n--- het stempel zegt welke versie dit is ---');
+  // Zonder dit kan niemand zien of de kopie in de gedeelde map nog de laatste
+  // is; dat merk je dan pas als iemand iets mist dat er allang in zit.
+  const stempel = await page.$eval('#bouwstempel', e => e.textContent.trim());
+  console.log('   ', stempel);
+  check('het losse bestand draagt een bouwdatum', /^gebouwd op \d{1,2} \w{3} \d{4} om \d{2}:\d{2}/.test(stempel), true);
+  check('en is niet als werkversie gemerkt', /werkversie/.test(stempel), false);
+
   console.log('\n--- en je kunt er gewoon mee werken ---');
   await page.click('.tab-btn[data-tab="settings"]');
   await page.fill('#new-type-input', OV);

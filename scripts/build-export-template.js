@@ -21,11 +21,46 @@ const bodyMatch = html.match(/<body>([\s\S]*)<\/body>/);
 if (!bodyMatch) throw new Error('Kon <body>...</body> niet vinden in index.html');
 const shell = bodyMatch[1].replace(/<script[^>]*\ssrc=["'][^"']*["'][^>]*><\/script>\s*/gi, '');
 
+// Het bouwstempel. Zonder dit kan niemand zien of de kopie in de gedeelde map
+// nog de laatste is — en dat merk je pas als iemand iets mist dat er allang in
+// zit. index.html houdt zijn eigen tekst ("werkversie"), zodat ook meteen
+// duidelijk is of je naar de bron of naar een gebouwd bestand kijkt.
+//
+// De commit erbij, want datum en tijd alleen zeggen niets als je wilt weten
+// wélke code er precies in zit. Staat er nog iets open, dan wordt dat erbij
+// gezet: een stempel dat doet alsof het een vastgelegde versie is terwijl er
+// nog wijzigingen rondslingeren, is erger dan geen stempel.
+const MAANDEN = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+function bouwStempel() {
+  const nu = new Date();
+  const twee = (n) => String(n).padStart(2, '0');
+  const datum = `${nu.getDate()} ${MAANDEN[nu.getMonth()]} ${nu.getFullYear()} om ${twee(nu.getHours())}:${twee(nu.getMinutes())}`;
+  let commit = '';
+  try {
+    const { execSync } = require('child_process');
+    const stil = { cwd: rootDir, stdio: ['ignore', 'pipe', 'ignore'] };
+    const hash = execSync('git rev-parse --short HEAD', stil).toString().trim();
+    const vuil = execSync('git status --porcelain', stil).toString().trim();
+    commit = ` · ${hash}${vuil ? ' + niet-vastgelegde wijzigingen' : ''}`;
+  } catch (e) { /* geen git beschikbaar: dan is de datum genoeg */ }
+  return `gebouwd op ${datum}${commit}`;
+}
+
+// Hetzelfde stempel in de shell, zodat zowel nus-dashboard.html als elke
+// teamexport die eruit komt het draagt.
+const stempel = bouwStempel();
+const shellMetStempel = shell.replace(
+  /(<div class="bouwstempel" id="bouwstempel"[^>]*>)[\s\S]*?(<\/div>)/,
+  `$1${stempel}$2`);
+if (shellMetStempel === shell) {
+  throw new Error('bouwstempel niet gevonden in index.html — is het element hernoemd?');
+}
+
 const out = `// Automatisch gegenereerd door scripts/build-export-template.js — niet handmatig bewerken.
 // Bron: app.js, style.css, index.html. Regenereren met: node scripts/build-export-template.js
 window.__EXPORT_CSS__ = ${JSON.stringify(css)};
 window.__EXPORT_APPJS__ = ${JSON.stringify(appJs)};
-window.__EXPORT_HTML_SHELL__ = ${JSON.stringify(shell)};
+window.__EXPORT_HTML_SHELL__ = ${JSON.stringify(shellMetStempel)};
 `;
 fs.writeFileSync(path.join(rootDir, 'export-template.js'), out);
 console.log('export-template.js geregenereerd (' + out.length + ' bytes).');
@@ -62,7 +97,7 @@ ${iconMatch ? iconMatch[0] : ''}
 <style>${esc(css, 'style')}</style>
 </head>
 <body>
-${shell}
+${shellMetStempel}
 <script>${esc(out, 'script')}</script>
 <script>${esc(appJs, 'script')}</script>
 </body>

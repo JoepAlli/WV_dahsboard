@@ -42,6 +42,17 @@ dat werkt zowel de teamexport als `nus-dashboard.html` bij.
 
 Gebruik **Chrome of Edge**. In Firefox en Safari werkt een deel niet.
 
+**Welke versie heb je open?** Onderaan de zijbalk staat het. In
+`nus-dashboard.html` staat daar de bouwdatum; in `index.html` staat
+"werkversie". Loopt de kopie in de gedeelde map achter op die in Git, dan zie
+je dat daaraan — anders merk je het pas als iemand iets mist dat er allang in
+zit.
+
+**Een nieuwe versie naar de gedeelde map brengen:** in Git `git pull`, en dan
+`nus-dashboard.html` kopiëren naar de gedeelde map, overschrijven. Dat bestand
+staat kant-en-klaar in Git; je hoeft niets te bouwen en Node is er niet voor
+nodig. Verandert er niets aan de code, dan hoef je dit ook niet te doen.
+
 > **Let op bij delen.** Een HTML-bestand uit een SharePoint-bibliotheek wordt
 > gedownload, niet als pagina geopend; en wie alleen `index.html` downloadt
 > houdt een kale pagina over die nergens op reageert. Het dashboard zegt dat
