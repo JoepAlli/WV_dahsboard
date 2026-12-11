@@ -45,6 +45,15 @@ const MAP = '/tmp/claude-0/losse-pagina';
   check('en wat je moet doen om ermee te werken', /Je hebt de hele map nodig/.test(tekst), true);
   check('met de SharePoint-valkuil erbij', /SharePoint of OneDrive/.test(tekst), true);
 
+  // Zonder deze twee adressen blijft het gissen tussen "iemand heeft alleen
+  // dit bestand" en "de hele map staat er, maar een webweergave zoekt de
+  // buurbestanden ergens anders". Met de adressen erbij is dat in één
+  // oogopslag te zien, ook op een doorgestuurde schermafbeelding.
+  check('het adres van de pagina staat erbij', /Deze pagina:/.test(tekst), true);
+  check('en waar de opmaak is gezocht', /Zocht de opmaak op:/.test(tekst), true);
+  const adressen = await los.$eval('body', e => e.textContent);
+  check('dat adres wijst naar style.css naast de pagina', /losse-pagina\/style\.css/.test(adressen), true);
+
   // De halve pagina eronder is weg: die is toch onbruikbaar en leidt alleen af.
   check('de kale tabbladen staan er niet meer', await los.$$eval('.tab-btn', e => e.length), 0);
   check('en het plakveld ook niet', await los.$$eval('#paste-input', e => e.length), 0);
