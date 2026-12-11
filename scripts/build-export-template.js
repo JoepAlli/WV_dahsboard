@@ -46,6 +46,20 @@ function bouwStempel() {
   return `gebouwd op ${datum}${commit}`;
 }
 
+// De volgorde is onvermijdelijk: je bouwt vóórdat je vastlegt, dus het stempel
+// van die bouw kent de nieuwe commit nog niet en zegt "niet-vastgelegde
+// wijzigingen". Leg je dat zo in Git, dan draagt het bestand dat je naar de
+// gedeelde map kopieert een stempel dat niet te herleiden is. Daarom zegt het
+// script het hier hardop: leg vast en bouw dan nog één keer.
+function waarschuwBijVuileBoom(stempel) {
+  if (!stempel.includes('niet-vastgelegde')) return;
+  console.log('');
+  console.log('LET OP: er staan nog niet-vastgelegde wijzigingen, en dat staat nu in het stempel.');
+  console.log('        Leg je werk vast en draai dit script daarna nog één keer, anders kopieer je');
+  console.log('        straks een nus-dashboard.html naar de gedeelde map waarvan niemand kan');
+  console.log('        nagaan welke code erin zit.');
+}
+
 // Hetzelfde stempel in de shell, zodat zowel nus-dashboard.html als elke
 // teamexport die eruit komt het draagt.
 const stempel = bouwStempel();
@@ -105,3 +119,4 @@ ${shellMetStempel}
 `;
 fs.writeFileSync(path.join(rootDir, 'nus-dashboard.html'), losBestand);
 console.log('nus-dashboard.html geregenereerd (' + Math.round(losBestand.length / 1024) + ' KB) — één bestand, geen buren nodig.');
+waarschuwBijVuileBoom(stempel);
