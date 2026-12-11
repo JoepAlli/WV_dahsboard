@@ -56,7 +56,7 @@ const HANGENDE_MAP = `{
   };
 
   console.log('--- eerst gewoon data erin ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.fill('#new-type-input', OV);
   await page.click('#add-type-btn');
   await page.waitForTimeout(200);
@@ -122,7 +122,7 @@ const HANGENDE_MAP = `{
   console.log('   ', melding.tekst);
   check('er staat een zichtbare melding', melding.zichtbaar, true);
   check('die zegt wat er mis is', /opslag onleesbaar/.test(melding.tekst), true);
-  check('en waar je heen moet', /naar Instellingen/.test(melding.tekst), true);
+  check('en waar je heen moet', /naar Beheer/.test(melding.tekst), true);
 
   console.log('\n--- 3. normaal opstarten blijft schoon ---');
   const schoon = await browser.newPage({ viewport: { width: 1500, height: 1000 } });

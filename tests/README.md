@@ -10,7 +10,7 @@ Alles draaien (doe dit na elke wijziging, samen met
 
     NODE_PATH=/opt/node22/lib/node_modules node tests/alles.js
 
-Dat duurt zo'n drie minuten en eindigt met `17 van 17 tests goed`. Alleen van
+Dat duurt zo'n drie minuten en eindigt met `18 van 18 tests goed`. Alleen van
 een mislukte test komt de uitvoer in beeld. Eén test los draaien:
 
     NODE_PATH=/opt/node22/lib/node_modules node tests/<bestand>.js
@@ -40,6 +40,7 @@ IndexedDB en sluit af met `ALLES GOED` of het aantal mislukte controles.
 | `opstart_robuust.js` | Dat een trage of onbereikbare datamap het dashboard niet blokkeert, en dat bij een laadfout de tabbladen blijven werken met een zichtbare melding |
 | `losse_pagina.js` | Dat index.html zonder de bestanden ernaast uitlegt wat er mist, in plaats van als kale half-werkende pagina te verschijnen |
 | `los_bestand.js` | Dat nus-dashboard.html in zijn eentje een volwaardig dashboard is: plakken, datamap koppelen en zelf een teamexport maken, zonder buurbestanden |
+| `tabbladen_gesplitst.js` | Dat elke instellingenkaart op het juiste van de twee tabbladen staat, dat oude links naar `#/instellingen` blijven werken en dat beide tabbladen in de teamexport verborgen zijn |
 | `alles.js` | Geen test, maar de loper die alle bovenstaande tests achter elkaar draait |
 
 Schermafdrukken die een test maakt gaan naar de tijdelijke map van het systeem

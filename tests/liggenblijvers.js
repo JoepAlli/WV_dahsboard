@@ -74,7 +74,7 @@ const VERWACHT = {
     console.log(`${ok ? 'OK ' : '!! '} ${l}: ${g}${ok ? '' : ` (verwacht ${v})`}`);
   };
 
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.fill('#new-type-input', OV);
   await page.click('#add-type-btn');
   await page.waitForTimeout(150);
@@ -189,7 +189,7 @@ const VERWACHT = {
   check('en wordt daar apart als geblokkeerd geteld', o3.lichtingen.find(l => l.sleutel === '2026-10').geblokkeerd, 1);
 
   console.log('\n--- en in de gedeelde export ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="beheer"]');
   await page.waitForTimeout(300);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#export-static-btn')]);
   const pad = '/tmp/claude-0/export-liggen.html';

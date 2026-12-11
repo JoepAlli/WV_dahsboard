@@ -71,7 +71,7 @@ const lijst = (orders, dagen) => orders.map(o => blok(o, dagen)).join('\n');
     await page.waitForTimeout(450);
   };
 
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.fill('#new-type-input', OV);
   await page.click('#add-type-btn');
   await page.waitForTimeout(150);
@@ -175,7 +175,7 @@ const lijst = (orders, dagen) => orders.map(o => blok(o, dagen)).join('\n');
   check('inclusief de parkeerdatum', await page.evaluate((o) => (state.opvolging[o] || {}).tot, ORDERS[2]), gisteren);
 
   console.log('\n--- back-up en herstel ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="beheer"]');
   await page.waitForTimeout(400);
   const [bu] = await Promise.all([page.waitForEvent('download'), page.click('#export-backup-btn')]);
   const buPad = '/tmp/claude-0/opvolging-backup.json';

@@ -33,7 +33,7 @@ Er zijn twee manieren, en voor een overdracht is de eerste de makkelijkste.
 **`nus-dashboard.html` — het hele dashboard in één bestand.** Dubbelklikken en
 klaar. Geen map, geen bestanden ernaast, niets dat kan ontbreken. Dit is wat je
 doorgeeft aan een opvolger of een collega die meewerkt. Koppel er daarna de
-datamap aan (Instellingen → *Datamap*) en alle historie komt mee.
+datamap aan (Beheer → *Datamap*) en alle historie komt mee.
 
 **`index.html` — de losse bestanden.** Dit is de werkmap waarin wijzigingen
 worden gemaakt. Werkt alleen met `style.css`, `app.js` en `export-template.js`
@@ -101,7 +101,7 @@ gefilterd deel.
 Altijd in de IndexedDB van je browser, onder de naam `nusdash`. Dat is lokale
 opslag die bij jouw browserprofiel op deze computer hoort.
 
-**Daarnaast kun je een datamap koppelen** (Instellingen → *Datamap*). Dan
+**Daarnaast kun je een datamap koppelen** (Beheer → *Datamap*). Dan
 schrijft het dashboard zijn data óók naar een gewone map op schijf. Staat die
 map in OneDrive, Teams of SharePoint, dan wordt je historie door Alliander
 geback-upt en is overdragen een kwestie van je opvolger diezelfde map laten
@@ -146,7 +146,7 @@ Dat betekent dat de volledige historie verdwijnt bij:
 **Maak regelmatig een back-up en bewaar die in een map die door Alliander wordt
 geback-upt** (OneDrive, Teams, SharePoint — een map die synchroniseert).
 
-Instellingen → Back-up → *Exporteer back-up*. Dat levert één JSON-bestand met
+Beheer → Back-up → *Exporteer back-up*. Dat levert één JSON-bestand met
 alles erin: alle momentopnamen, alle instellingen, alle markeringen.
 
 Het dashboard houdt zelf bij hoeveel plakacties er nog niet in een back-up
@@ -155,7 +155,7 @@ zitten en waarschuwt vanaf vier. Vanaf twintig wordt die waarschuwing rood.
 
 ### Terugzetten
 
-Instellingen → Back-up → *Importeer back-up…*
+Beheer → Back-up → *Importeer back-up…*
 
 Voordat er iets gebeurt, krijg je te zien hoeveel opgeslagen updates je nu hebt
 en hoeveel er in het bestand zitten. Staat er **LET OP: dit bestand is ouder of
@@ -178,19 +178,19 @@ historie ís de waarde.
 > `style.css` en `app.js` ernaast. Het dashboard zegt dat tegenwoordig zelf,
 > maar het scheelt uitleg.
 >
-> - **Alleen kijken:** Instellingen → *Delen met je team* → *Exporteer
+> - **Alleen kijken:** Beheer → *Delen met je team* → *Exporteer
 >   interactief dashboard*. Dat is één bestand met alles erin; dubbelklikken
 >   en klaar.
 > - **Meewerken:** de hele map (`index.html`, `style.css`, `app.js`,
 >   `export-template.js`) op de eigen computer, en `index.html` daarvandaan
->   openen. Daarna kan die persoon via Instellingen → *Datamap* dezelfde map
+>   openen. Daarna kan die persoon via Beheer → *Datamap* dezelfde map
 >   kiezen. Spreek wel af dat één iemand plakt.
 
 **Als er een datamap gekoppeld is** (de makkelijke weg):
 
 1. Geef de projectmap door, of wijs de opvolger de map in Git aan.
 2. Zorg dat de opvolger bij dezelfde datamap kan (OneDrive/Teams-rechten).
-3. Laat de opvolger `index.html` openen, naar Instellingen → *Datamap* gaan en
+3. Laat de opvolger `index.html` openen, naar Beheer → *Datamap* gaan en
    diezelfde map kiezen. De hele historie en alle instellingen komen mee.
 4. Loop samen één keer de dagelijkse routine door.
 
@@ -200,7 +200,7 @@ historie ís de waarde.
 2. Zet die in de gedeelde map van het team, met de datum in de naam.
 3. Geef de hele projectmap door.
 4. Laat de opvolger `index.html` openen en de back-up importeren via
-   Instellingen → Back-up.
+   Beheer → Back-up.
 5. Loop samen één keer de dagelijkse routine door.
 
 Dat laatste punt is in beide gevallen het belangrijkste, en belangrijker dan dit
@@ -218,13 +218,27 @@ document: de valkuil zit in het plakken, niet in de techniek.
 Dit zijn de keuzes waar iemand anders anders over kan denken. Ze staan hier
 zodat je weet dát ze gemaakt zijn, en waarom.
 
+**Beheer en Meetafspraken zijn twee aparte tabbladen, en dat is niet voor de
+sier.** Ze waren één tabblad "Instellingen". Daar stonden knoppen over je data
+(back-up, datamap, export) tussen knoppen die bepalen wát er gerekend wordt
+(normen, blokkades, meetgaten, type-filter) — als gelijkwaardige blokjes, alsof
+ze hetzelfde gewicht hadden. Dat zijn ze niet. Zet je bij *Blokkades en meten*
+één vinkje uit, dan veranderen de boxplots, de normen, de werklijst én het
+stagnatiesignaal mee. Vergelijk je dan volgende week met een overzicht dat je
+vorige maand hebt gedeeld, dan kloppen die twee niet meer met elkaar, en niets
+op het scherm vertelt je waarom.
+
+Alles op **Meetafspraken** verandert de cijfers; alles op **Beheer** niet.
+Verzet je iets bij Meetafspraken, schrijf dan op wanneer en waarom — dat is het
+enige dat later nog uitlegt waarom een reeks ergens een knik heeft.
+
 **Geblokkeerde storingen tellen niet mee in de gemeten doorlooptijd.** Een
 storing die wacht op Aanleg of de aannemerij staat stil om een reden buiten het
 team. Die wachttijd telt wel in kalenderdagen maar zegt niets over het eigen
 tempo. Erger: de gemeten mediaan is ook de terugvalnorm als je geen streefwaarde
 invult, dus blokkades maakten de norm juist soepeler bij de stappen waar ze het
 meest voorkomen. Welke blokkade-redenen meetellen stel je in bij
-Instellingen → *Blokkades en meten*.
+Meetafspraken → *Blokkades en meten*.
 
 **"Onderzoek loopt" is een twijfelgeval.** Dat is het eigen proces; dat
 uitsluiten poetst echte stilstand in het onderzoek weg. Kijk of de instelling
@@ -242,18 +256,18 @@ wel degelijk.
 werkdag over, dan ziet het dashboard de statuswissels van die dag pas later en
 krijgt de vorige status er al die tijd bij. Een week vakantie levert zo
 metingen van negen dagen op die niets met stagnatie te maken hebben maar wel
-bovenaan in de boxplot komen. Bij Instellingen → *Meetgaten en werkdagen* zie
+bovenaan in de boxplot komen. Bij Meetafspraken → *Meetgaten en werkdagen* zie
 je je eigen gaten en de dekking, en kun je de uitsluiting uitzetten.
 
 **De norm is 12 dagen voor het hele traject** (10 werkdagen), verdeeld over de
 zes statussen. Die verdeling telt op tot 12: blijft elke stap binnen zijn deel,
 dan haalt het traject het vanzelf. Aan te passen bij
-Instellingen → *Doorlooptijd-normen*.
+Meetafspraken → *Doorlooptijd-normen*.
 
 **Regio-indeling:** ZZE9A/B en ZZE10A/B zijn Haarlem, ZZE5 t/m ZZE8 zijn Leiden,
 de rest is Overig.
 
-**Het type-filter bepaalt wat meetelt.** Alleen types die in Instellingen →
+**Het type-filter bepaalt wat meetelt.** Alleen types die in Meetafspraken →
 *Type-filter* staan, tellen mee in de cijfers. Komt er een nieuw storingstype
 bij in de Instandhoudingsapp, dan moet je het hier toevoegen, anders is het
 onzichtbaar. Het dashboard meldt onbekende types.
@@ -301,7 +315,7 @@ samen ruim anderhalve MB; dat is de prijs.
    ```
    node tests/alles.js
    ```
-   Dat duurt zo'n drie minuten en eindigt met `17 van 17 tests goed`. Ze openen
+   Dat duurt zo'n drie minuten en eindigt met `18 van 18 tests goed`. Ze openen
    het dashboard in een echte browser, plakken data en rekenen de uitkomsten na
    met de hand. Verschillende echte fouten zijn hierdoor gevonden en niet door
    te lezen — ook fouten die er bij het lezen volkomen onschuldig uitzagen.

@@ -74,7 +74,7 @@ const klantLijst = () => `${KLANT.length} Nieuwe klantaanvragen\n` + KLANT.map((
     await page.waitForTimeout(210);
   };
 
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   for (const t of TYPES) {
     await page.fill('#new-type-input', t);
     await page.click('#add-type-btn');
@@ -158,10 +158,15 @@ const klantLijst = () => `${KLANT.length} Nieuwe klantaanvragen\n` + KLANT.map((
   check('nogmaals klikken sluit het weer',
     await page.$eval('#werklijst-card .kaart-uitleg', e => e.classList.contains('hidden')), true);
 
-  console.log('\n--- Instellingen en export ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  console.log('\n--- Meetafspraken, Beheer en export ---');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.waitForTimeout(400);
   check('streefwaarden per status', await page.$$eval('#status-streef-body input', e => e.length), 6);
+  // De normen staan bij Meetafspraken, de exportknop bij Beheer: twee
+  // tabbladen, dus hier echt twee keer navigeren.
+  await page.click('.tab-btn[data-tab="beheer"]');
+  await page.waitForTimeout(400);
+  check('en de exportknop staat bij Beheer', await page.$$eval('#export-static-btn', e => e.length), 1);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#export-static-btn')]);
   const pad = '/tmp/claude-0/smoke-export.html';
   await dl.saveAs(pad);

@@ -52,7 +52,7 @@ const VERWACHT = { instroomPW: '5.0', opgelostPW: '3.0', achterPW: '2.0', capaci
     console.log(`${ok ? 'OK ' : '!! '} ${l}: ${g}${ok ? '' : ` (verwacht ${v})`}`);
   };
 
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.fill('#new-type-input', OV);
   await page.click('#add-type-btn');
   await page.waitForTimeout(150);
@@ -77,7 +77,7 @@ const VERWACHT = { instroomPW: '5.0', opgelostPW: '3.0', achterPW: '2.0', capaci
   check('kop noemt de achterstand', eerste.includes(`${VERWACHT.achterPW} per week achter`), true);
 
   console.log('\n--- met een capaciteit die lager ligt dan wat je feitelijk haalt ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.waitForTimeout(250);
   await page.fill('#cap-meetdienst', String(VERWACHT.capaciteit));
   await page.click('#cap-save-btn');
@@ -102,7 +102,9 @@ const VERWACHT = { instroomPW: '5.0', opgelostPW: '3.0', achterPW: '2.0', capaci
   console.log('\n--- knop springt naar de capaciteitsinstelling ---');
   await page.click('#tempo-body .warning-box [data-goto-instelling="capaciteit-card"]');
   await page.waitForTimeout(400);
-  check('opent Instellingen', await page.$eval('#section-settings', e => !e.classList.contains('hidden')), true);
+  // De knop moet op het tabblad uitkomen dat de kaart draagt — sinds de
+  // splitsing is dat Meetafspraken en niet meer het oude Instellingen.
+  check('opent Meetafspraken', await page.$eval('#section-meetafspraken', e => !e.classList.contains('hidden')), true);
   check('met de cursor in het capaciteitsveld', await page.evaluate(() => document.activeElement.id), 'cap-meetdienst');
 
   console.log('\n--- capaciteit gelijk aan wat je haalt: geen uitleg meer nodig ---');

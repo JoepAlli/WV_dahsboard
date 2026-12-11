@@ -1269,7 +1269,12 @@ tr.detail-row > td {
   .timeline-date { grid-column: 2; }
   .timeline-text { grid-column: 2; }
 }
-.panel-banner-settings { background: linear-gradient(135deg, #6b6b65 0%, #3a3a35 140%); }
+/* Beheer houdt het grijs van het oude Instellingen-tabblad: het gaat over de
+   machinerie, niet over de cijfers. Meetafspraken krijgt het blauw van
+   Prognose, want dat is het tabblad waarvan de getallen hier veranderen —
+   zo zie je aan de kleur al dat die twee bij elkaar horen. */
+.panel-banner-beheer { background: linear-gradient(135deg, #6b6b65 0%, #3a3a35 140%); }
+.panel-banner-meetafspraken { background: linear-gradient(135deg, #1f6f8b 0%, #14455a 140%); }
 
 /* ---------- Prognose ---------- */
 

@@ -86,7 +86,7 @@ const MAP = '/tmp/claude-0/losse-pagina';
   maker.on('dialog', d => d.accept());
   await maker.goto('file:///home/user/WV_dahsboard/index.html');
   await maker.waitForTimeout(600);
-  await maker.click('.tab-btn[data-tab="settings"]');
+  await maker.click('.tab-btn[data-tab="beheer"]');
   await maker.waitForTimeout(400);
   const [dl] = await Promise.all([maker.waitForEvent('download'), maker.click('#export-static-btn')]);
   const expPad = path.join(MAP, 'gedeeld-dashboard.html');

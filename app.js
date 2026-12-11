@@ -1277,7 +1277,7 @@ function telAlsStoring(s) {
 }
 function typeFiltered(list) { return list.filter(telAlsStoring); }
 
-// De grens voor "Bijna verlopen" (serious) is instelbaar (zie Instellingen);
+// De grens voor "Bijna verlopen" (serious) is instelbaar (zie Meetafspraken);
 // "Aandacht" (warning) begint waar die grens ophoudt en loopt door tot 3
 // dagen later, zodat die band evenredig meeschuift met de drempel.
 function statusOf(s) {
@@ -2772,7 +2772,7 @@ function renderTypeOnbekendNotice() {
   el.innerHTML = `<strong>${totaal} ${totaal === 1 ? 'regel telt' : 'regels tellen'} niet mee.</strong> `
     + `Dit type staat niet in het type-filter, dus het blijft buiten elke telling, grafiek en lijst: `
     + lijst.map(t => `<span class="type-chip">${esc(t.type)} (${t.aantal})<button class="add-type" data-type="${esc(t.type)}" title="Laten meetellen">+</button></span>`).join('')
-    + ` <span class="muted small">Klik op + om het te laten meetellen; weghalen kan in Instellingen.</span>`;
+    + ` <span class="muted small">Klik op + om het te laten meetellen; weghalen kan bij Meetafspraken.</span>`;
   el.querySelectorAll('.add-type').forEach(btn => {
     btn.addEventListener('click', async () => {
       if (!state.typeWhitelist.includes(btn.dataset.type)) state.typeWhitelist.push(btn.dataset.type);
@@ -3883,7 +3883,7 @@ function renderBackupReminder() {
   });
 }
 
-// Leesbare stand van zaken bij de back-upknop in Instellingen.
+// Leesbare stand van zaken bij de back-upknop in Beheer.
 function renderBackupStatus() {
   const el = document.getElementById('backup-last');
   if (!el) return;
@@ -5299,7 +5299,7 @@ function buildStatusDuurStats() {
 //
 // Twee bronnen, en welke het is doet er wezenlijk toe:
 //
-//  - een STREEFWAARDE die je zelf zet (Instellingen). Dat is een norm: staat er
+//  - een STREEFWAARDE die je zelf zet (Meetafspraken). Dat is een norm: staat er
 //    "Onderzoek controleren: 1 dag", dan is twee dagen te lang, punt. Alles
 //    erboven komt in de lijst.
 //  - is die er niet, dan de GEMETEN MEDIAAN van die status. Die zegt niet wat
@@ -5565,7 +5565,7 @@ function normBalkHtml(perStatus, traject) {
         titel: p.status,
         cijfer: `${p.aantal} open`,
         cijferKlasse: 'muted',
-        onder: `nog geen norm — ${p.metingen} meting${p.metingen === 1 ? '' : 'en'}, er zijn er 3 nodig.${isStaticExport ? '' : ' Zet er zelf een streefwaarde voor in Instellingen.'}`,
+        onder: `nog geen norm — ${p.metingen} meting${p.metingen === 1 ? '' : 'en'}, er zijn er 3 nodig.${isStaticExport ? '' : ' Zet er zelf een streefwaarde voor bij Meetafspraken.'}`,
       }));
       return;
     }
@@ -7054,7 +7054,7 @@ async function updateStorageUsage() {
 
 /* ---------- Rendering: type-filter & regio-filters ---------- */
 
-// Configuratie (in "Instellingen"): de lijst met meetellende types zelf.
+// Configuratie (bij "Meetafspraken"): de lijst met meetellende types zelf.
 function renderTypeWhitelist() {
   const listEl = document.getElementById('type-whitelist');
   if (state.typeWhitelist.length === 0) {
@@ -7456,8 +7456,13 @@ function wireEvents() {
     }
     const knop = e.target.closest('[data-goto-instelling]');
     if (!knop) return;
-    switchTab('settings');
     const kaart = document.getElementById(knop.dataset.gotoInstelling);
+    // Welk tabblad die kaart draagt, vragen we aan de kaart zelf in plaats van
+    // het hier vast te leggen. Sinds Instellingen is gesplitst in Beheer en
+    // Meetafspraken staan de kaarten niet meer allemaal op één tabblad, en zo
+    // blijft dit ook kloppen als er ooit weer iets verhuist.
+    const paneel = kaart ? kaart.closest('[data-tab-panel]') : null;
+    switchTab(paneel ? paneel.dataset.tabPanel : 'meetafspraken');
     if (kaart) kaart.scrollIntoView({ block: 'center' });
     const veld = document.getElementById(knop.dataset.gotoVeld || '');
     if (veld) veld.focus();
@@ -8023,8 +8028,17 @@ function wireEvents() {
 // #/instellingen) is de bron van waarheid — dat geeft "gratis" een werkende
 // terug-knop en een herlaad die op hetzelfde tabblad blijft staan, zonder een
 // eigen sessionStorage-bijhoudmechanisme nodig te hebben.
-const TAB_HASH_ROUTES = { invoer: '#/invoer', data: '#/data', gebieden: '#/gebieden', overleg: '#/overleg', prognose: '#/prognose', historie: '#/historie', settings: '#/instellingen' };
-const HASH_TO_TAB = { '#/invoer': 'invoer', '#/data': 'data', '#/gebieden': 'gebieden', '#/overleg': 'overleg', '#/prognose': 'prognose', '#/historie': 'historie', '#/instellingen': 'settings' };
+const TAB_HASH_ROUTES = { invoer: '#/invoer', data: '#/data', gebieden: '#/gebieden', overleg: '#/overleg', prognose: '#/prognose', historie: '#/historie', beheer: '#/beheer', meetafspraken: '#/meetafspraken' };
+const HASH_TO_TAB = {
+  '#/invoer': 'invoer', '#/data': 'data', '#/gebieden': 'gebieden', '#/overleg': 'overleg',
+  '#/prognose': 'prognose', '#/historie': 'historie',
+  '#/beheer': 'beheer', '#/meetafspraken': 'meetafspraken',
+  // Het tabblad Instellingen is in december 2026 gesplitst in Beheer en
+  // Meetafspraken. Oude links en bladwijzers komen op Beheer uit; dat is waar
+  // de back-up en de datamap staan, en dus waar iemand met een oude link het
+  // vaakst naar op zoek is.
+  '#/instellingen': 'beheer',
+};
 
 // Past alleen de zichtbare panelen/knoppen aan — geen hash-manipulatie hier,
 // zodat dit ook veilig als reactie op een hashchange-event aangeroepen kan
@@ -8090,12 +8104,13 @@ function applyStaticExportData() {
   if (state.snapshots.length > 0) renderDashboardFromState();
   else setDashboardEmpty('dashboard', 'dashboard-empty', true);
 
-  // Instellingen en Invoer hebben niets te doen in een bekijk-alleen export:
-  // geen back-up, geen type-filter, geen naamlijsten, en niets om te plakken.
-  const settingsBtn = document.querySelector('.tab-btn[data-tab="settings"]');
-  if (settingsBtn) settingsBtn.classList.add('hidden');
-  const invoerBtn = document.querySelector('.tab-btn[data-tab="invoer"]');
-  if (invoerBtn) invoerBtn.classList.add('hidden');
+  // Beheer, Meetafspraken en Invoer hebben niets te doen in een bekijk-alleen
+  // export: geen back-up, geen type-filter, geen naamlijsten, geen knoppen die
+  // de cijfers veranderen, en niets om te plakken.
+  ['beheer', 'meetafspraken', 'invoer'].forEach(tab => {
+    const btn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+    if (btn) btn.classList.add('hidden');
+  });
 }
 
 // De uitleg onder elke kaarttitel achter een "i" zetten.
@@ -8156,7 +8171,7 @@ function toonOpstartFout(e) {
   const banner = document.getElementById('opstart-fout');
   if (!banner) return;
   banner.innerHTML = `<strong>Het laden van je gegevens is misgegaan.</strong> `
-    + `De tabbladen werken wel, dus je kunt naar Instellingen om een back-up terug te zetten of de datamap los te koppelen. `
+    + `De tabbladen werken wel, dus je kunt naar Beheer om een back-up terug te zetten of de datamap los te koppelen. `
     + `Melding: ${esc(e && e.message ? e.message : String(e))}`;
   banner.classList.remove('hidden');
 }
@@ -8167,7 +8182,7 @@ async function init() {
   renderLijstKeuze();
   // De navigatie staat bewust vóór het laden van de data. Gaat dat laden mis
   // of blijft het hangen, dan werkt het dashboard niet — maar kun je wél nog
-  // klikken, en dus bij Instellingen komen om het op te lossen.
+  // klikken, en dus bij Beheer komen om het op te lossen.
   setupTabNav();
   verbergKaartUitleg();
   try {

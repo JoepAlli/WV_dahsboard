@@ -98,8 +98,11 @@
     <button class="tab-btn" id="tab-btn-historie" data-tab="historie" role="tab" aria-selected="false" aria-controls="section-historie">
       <span class="nav-icon" aria-hidden="true">🕓</span><span class="nav-label">Historie</span>
     </button>
-    <button class="tab-btn" id="tab-btn-settings" data-tab="settings" role="tab" aria-selected="false" aria-controls="section-settings">
-      <span class="nav-icon" aria-hidden="true">⚙️</span><span class="nav-label">Instellingen</span>
+    <button class="tab-btn" id="tab-btn-beheer" data-tab="beheer" role="tab" aria-selected="false" aria-controls="section-beheer">
+      <span class="nav-icon" aria-hidden="true">⚙️</span><span class="nav-label">Beheer</span>
+    </button>
+    <button class="tab-btn" id="tab-btn-meetafspraken" data-tab="meetafspraken" role="tab" aria-selected="false" aria-controls="section-meetafspraken">
+      <span class="nav-icon" aria-hidden="true">📐</span><span class="nav-label">Meetafspraken</span>
     </button>
     <div class="bouwstempel" id="bouwstempel" title="Welke versie van het dashboard je nu open hebt">werkversie — rechtstreeks uit de projectmap</div>
   </nav>
@@ -453,12 +456,12 @@
     </section>
   </section>
 
-  <section class="tab-panel hidden" id="section-settings" data-tab-panel="settings" role="tabpanel" aria-labelledby="tab-btn-settings" tabindex="0">
-    <div class="panel-banner panel-banner-settings">
+  <section class="tab-panel hidden" id="section-beheer" data-tab-panel="beheer" role="tabpanel" aria-labelledby="tab-btn-beheer" tabindex="0">
+    <div class="panel-banner panel-banner-beheer">
       <span class="panel-icon">⚙️</span>
       <div>
-        <h2>Instellingen</h2>
-        <p>De knoppen die bepalen wat de rest van het dashboard rekent: je capaciteit, de normen voor doorlooptijd, welke types meetellen. Plus back-up, opschonen en de export voor je team. Dingen die je niet elke week hoeft aan te passen — maar als een getal elders vreemd lijkt, begint het antwoord hier.</p>
+        <h2>Beheer</h2>
+        <p>Alles wat over je data gaat: de back-up, de map waarin de historie wordt bewaard, het opschonen van oude blokkade-redenen en de export voor je team. Niets hier verandert een cijfer — het gaat over waar de gegevens staan en wie ze kan zien. Wil je veranderen <em>wat</em> er gerekend wordt, dan moet je bij <strong>Meetafspraken</strong> zijn.</p>
       </div>
     </div>
 
@@ -499,6 +502,23 @@
         <span id="export-static-status" class="muted small"></span>
       </div>
     </section>
+
+    <details class="card details-card" id="wv-gebied-card">
+      <summary>🔍 Controle WV'er</summary>
+      <p class="muted small details-body-header">Werkverdeling per WV'er: hoeveel storingen ieder nu open heeft staan over alle regio's samen, met daarnaast de uitsplitsing per regio zodat je ziet wáár dat werk ligt. Het aandeel is het aandeel in het werk dat bij deze WV'ers ligt. Alleen zichtbaar in jouw eigen dashboard, niet in de gedeelde teamexport.</p>
+      <div id="wv-gebied-body" class="table-scroll"></div>
+    </details>
+
+  </section>
+
+  <section class="tab-panel hidden" id="section-meetafspraken" data-tab-panel="meetafspraken" role="tabpanel" aria-labelledby="tab-btn-meetafspraken" tabindex="0">
+    <div class="panel-banner panel-banner-meetafspraken">
+      <span class="panel-icon">📐</span>
+      <div>
+        <h2>Meetafspraken</h2>
+        <p>Hieronder staat niet hoe het dashboard <em>eruitziet</em>, maar wat het <em>rekent</em>. Verzet je hier iets, dan veranderen de boxplots, de normen, de werklijst en het stagnatiesignaal mee — en zijn je cijfers niet meer vergelijkbaar met overzichten die je eerder hebt gedeeld. Lijkt een getal elders in het dashboard vreemd, dan begint het antwoord hier.</p>
+      </div>
+    </div>
 
     <section class="card" id="capaciteit-card">
       <h2>🛠️ Beschikbare capaciteit</h2>
@@ -583,12 +603,6 @@
         <button id="add-type-btn" class="btn-link">Toevoegen</button>
       </div>
     </section>
-
-    <details class="card details-card" id="wv-gebied-card">
-      <summary>🔍 Controle WV'er</summary>
-      <p class="muted small details-body-header">Werkverdeling per WV'er: hoeveel storingen ieder nu open heeft staan over alle regio's samen, met daarnaast de uitsplitsing per regio zodat je ziet wáár dat werk ligt. Het aandeel is het aandeel in het werk dat bij deze WV'ers ligt. Alleen zichtbaar in jouw eigen dashboard, niet in de gedeelde teamexport.</p>
-      <div id="wv-gebied-body" class="table-scroll"></div>
-    </details>
 
   </section>
 

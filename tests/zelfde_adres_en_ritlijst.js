@@ -61,7 +61,7 @@ const STORINGEN = [
     console.log(`${ok ? 'OK ' : '!! '} ${l}: ${g}${ok ? '' : ` (verwacht ${v})`}`);
   };
 
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   for (const t of [OV, MIO]) {
     await page.fill('#new-type-input', t);
     await page.click('#add-type-btn');
@@ -149,7 +149,7 @@ const STORINGEN = [
   await exp.close();
 
   console.log('\n--- beide werken ook in de gedeelde export ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="beheer"]');
   await page.waitForTimeout(250);
   const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('#export-static-btn')]);
   const expPad = '/tmp/claude-0/export-adres.html';

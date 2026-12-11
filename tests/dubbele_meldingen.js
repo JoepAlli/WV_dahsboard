@@ -75,7 +75,7 @@ const VERWACHT = { adressen: 2, orders: 4, zelfdeAsset: 1, totaal: 8 };
     console.log(`${ok ? 'OK ' : '!! '} ${l}: ${g}${ok ? '' : ` (verwacht ${v})`}`);
   };
 
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   for (const t of [OV, MIO]) {
     await page.fill('#new-type-input', t);
     await page.click('#add-type-btn');
@@ -141,7 +141,7 @@ const VERWACHT = { adressen: 2, orders: 4, zelfdeAsset: 1, totaal: 8 };
   check('bevat geen namen van collega\'s', /Piet Poot|Marc van Veen/.test(tekst), false);
 
   console.log('\n--- in de gedeelde export ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="beheer"]');
   await page.waitForTimeout(300);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#export-static-btn')]);
   const pad = '/tmp/claude-0/export-dubbel.html';

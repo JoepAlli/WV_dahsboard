@@ -97,7 +97,7 @@ const gebiedLijst = (groepen) => 'ZZE5A\n' + Object.values(groepen).flat().map(k
     return { waarden: w, overgeslagen: (overgeslagen || {})['In onderzoek'] || 0 };
   });
 
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.fill('#new-type-input', OV);
   await page.click('#add-type-btn');
   await page.waitForTimeout(150);
@@ -203,7 +203,7 @@ const gebiedLijst = (groepen) => 'ZZE5A\n' + Object.values(groepen).flat().map(k
   check('bericht bevat geen adressen', /Teststraat/.test(tekst), false);
 
   console.log('\n--- zet de uitsluiting uit: dan komt de scheve meting terug ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.waitForTimeout(400);
   await page.uncheck('#blokkade-uitsluiten-body input[data-blokkade-reden="aanleg"]');
   await page.click('#blokkade-save-btn');
@@ -234,7 +234,7 @@ const gebiedLijst = (groepen) => 'ZZE5A\n' + Object.values(groepen).flat().map(k
   })(), 'rezap,aanleg,uitvoerder,onderzoek');
 
   console.log('\n--- de gedeelde export rekent met dezelfde uitsluiting ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="beheer"]');
   await page.waitForTimeout(400);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#export-static-btn')]);
   const pad = '/tmp/claude-0/export-blokkade.html';
@@ -251,7 +251,7 @@ const gebiedLijst = (groepen) => 'ZZE5A\n' + Object.values(groepen).flat().map(k
   await exp.click('.tab-btn[data-tab="prognose"]');
   await exp.waitForTimeout(400);
   const expNoot = await exp.$eval('#boxplot-body', e => e.textContent.replace(/\s+/g, ' ').trim());
-  check('export: verwijst niet naar een Instellingen-tab die er niet is',
+  check('export: verwijst niet naar een instellingen-tabblad dat er niet is',
     /Welke blokkade-redenen niet meetellen is een instelling bij degene die dit gedeeld heeft/.test(expNoot), true);
   check('export: geen paginafouten', errsExp.join(' ') || 'geen', 'geen');
   if (errsExp.length) fouten++;

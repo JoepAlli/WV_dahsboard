@@ -57,7 +57,7 @@ const order = (n) => '9930000' + String(100 + n);
   let dialoog = null;
   page.on('dialog', async d => { dialoog = d.message(); await d.accept(); });
 
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.fill('#new-type-input', OV);
   await page.click('#add-type-btn');
   await page.waitForTimeout(150);
@@ -87,7 +87,7 @@ const order = (n) => '9930000' + String(100 + n);
   check('met een stelligere kop', /Maak een back-up\./.test(h20.tekst), true);
 
   console.log('\n--- een back-up maken zet de teller terug ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="beheer"]');
   await page.waitForTimeout(300);
   const [bu] = await Promise.all([page.waitForEvent('download'), page.click('#export-backup-btn')]);
   const volledig = '/tmp/claude-0/vangnet-volledig.json';
@@ -113,7 +113,7 @@ const order = (n) => '9930000' + String(100 + n);
   console.log('    updates in het oude bestand:', oud.ovSnapshots.length);
 
   console.log('\n--- importeren vertelt vooraf wat je kwijtraakt ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="beheer"]');
   await page.waitForTimeout(300);
   dialoog = null;
   await page.setInputFiles('#import-backup-input', oudPad);
@@ -129,7 +129,7 @@ const order = (n) => '9930000' + String(100 + n);
 
   console.log('\n--- een nieuwere back-up geeft die waarschuwing niet ---');
   await plak(5, '2026-10-21');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="beheer"]');
   await page.waitForTimeout(300);
   const [bu2] = await Promise.all([page.waitForEvent('download'), page.click('#export-backup-btn')]);
   const nieuwPad = '/tmp/claude-0/vangnet-nieuw.json';

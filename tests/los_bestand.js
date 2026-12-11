@@ -56,10 +56,12 @@ Datum uitvoering onbekend`;
     await page.evaluate(() => !!getComputedStyle(document.documentElement).getPropertyValue('--surface-1').trim()), true);
   check('en de code ook', await page.evaluate(() => !!window.__NUSDASH_APP__), true);
   // Dit is het verschil met de teamexport: daar staat isStaticExport aan en
-  // zijn Invoer en Instellingen verborgen.
+  // zijn Invoer, Beheer en Meetafspraken verborgen.
   check('het is geen bekijk-alleen export', await page.evaluate(() => isStaticExport), false);
-  check('dus het tabblad Invoer is er', await page.$eval('.tab-btn[data-tab="invoer"]', e => !e.classList.contains('hidden')), true);
-  check('en Instellingen ook', await page.$eval('.tab-btn[data-tab="settings"]', e => !e.classList.contains('hidden')), true);
+  for (const tab of ['invoer', 'beheer', 'meetafspraken']) {
+    check(`dus het tabblad ${tab} is er`,
+      await page.$eval(`.tab-btn[data-tab="${tab}"]`, e => !e.classList.contains('hidden')), true);
+  }
 
   console.log('\n--- het stempel zegt welke versie dit is ---');
   // Zonder dit kan niemand zien of de kopie in de gedeelde map nog de laatste
@@ -70,7 +72,7 @@ Datum uitvoering onbekend`;
   check('en is niet als werkversie gemerkt', /werkversie/.test(stempel), false);
 
   console.log('\n--- en je kunt er gewoon mee werken ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.fill('#new-type-input', OV);
   await page.click('#add-type-btn');
   await page.waitForTimeout(250);
@@ -93,7 +95,7 @@ Datum uitvoering onbekend`;
   })(), true);
 
   console.log('\n--- de datamap is er ook, dat is de route voor de overdracht ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="beheer"]');
   await page.waitForTimeout(400);
   check('de kaart Datamap staat er', await page.$eval('#datamap-card', e => !e.classList.contains('hidden')), true);
   check('met een knop om een map te kiezen', await page.$$eval('#datamap-koppel-btn', e => e.length), 1);
@@ -129,7 +131,7 @@ Datum uitvoering onbekend`;
   een.on('dialog', d => d.accept());
   await een.goto('file:///home/user/WV_dahsboard/index.html');
   await een.waitForTimeout(700);
-  await een.click('.tab-btn[data-tab="settings"]');
+  await een.click('.tab-btn[data-tab="meetafspraken"]');
   await een.fill('#new-type-input', OV);
   await een.click('#add-type-btn');
   await een.waitForTimeout(250);

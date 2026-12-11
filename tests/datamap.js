@@ -87,7 +87,7 @@ const NEPMAP = `(naam, bestanden, toestemming) => {
     return { data: lees('nusdash-data.json'), inst: lees('nusdash-instellingen.json') };
   });
 
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.fill('#new-type-input', OV);
   await page.click('#add-type-btn');
   await page.waitForTimeout(200);
@@ -117,7 +117,7 @@ const NEPMAP = `(naam, bestanden, toestemming) => {
 
   console.log('\n--- een instelling wijzigen schrijft het kleine bestand ---');
   const voorInst = (await mapInhoud()).inst.doorlooptijdNorm;
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.fill('#doorlooptijd-norm-input', '15');
   await page.click('#status-streef-save-btn');
   await page.waitForTimeout(1200);
@@ -188,7 +188,7 @@ const NEPMAP = `(naam, bestanden, toestemming) => {
   check('en de melding staat er nog', await page.evaluate(() => state.dataMap.fout), 'geen toegang');
 
   console.log('\n--- ontkoppelen laat alles staan ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="beheer"]');
   await page.waitForTimeout(300);
   await page.click('#datamap-ontkoppel-btn');
   await page.waitForTimeout(500);

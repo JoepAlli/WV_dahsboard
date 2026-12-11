@@ -65,7 +65,7 @@ const VERWACHT = { terug: 2, vooruit: 7, ordersMetTerug: 2, orders: 3 };
     console.log(`${ok ? 'OK ' : '!! '} ${l}: ${g}${ok ? '' : ` (verwacht ${v})`}`);
   };
 
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.fill('#new-type-input', OV);
   await page.click('#add-type-btn');
   await page.waitForTimeout(200);
@@ -121,7 +121,7 @@ const VERWACHT = { terug: 2, vooruit: 7, ordersMetTerug: 2, orders: 3 };
   schoon.on('pageerror', e => errsS.push('pageerror: ' + e.message));
   schoon.on('dialog', d => d.accept());
   await schoon.goto('file:///home/user/WV_dahsboard/index.html');
-  await schoon.click('.tab-btn[data-tab="settings"]');
+  await schoon.click('.tab-btn[data-tab="meetafspraken"]');
   await schoon.fill('#new-type-input', OV);
   await schoon.click('#add-type-btn');
   await schoon.waitForTimeout(200);
@@ -147,7 +147,7 @@ const VERWACHT = { terug: 2, vooruit: 7, ordersMetTerug: 2, orders: 3 };
   await schoon.close();
 
   console.log('\n--- in de gedeelde export ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="beheer"]');
   await page.waitForTimeout(300);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#export-static-btn')]);
   const pad = '/tmp/claude-0/export-overgangen.html';

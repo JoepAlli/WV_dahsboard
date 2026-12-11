@@ -68,7 +68,7 @@ const DAGEN = [
     };
   }, status);
 
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.fill('#new-type-input', OV);
   await page.click('#add-type-btn');
   await page.waitForTimeout(200);
@@ -117,7 +117,7 @@ const DAGEN = [
   check('weekenden tellen niet als gat', g.gaten.some(x => x.van === '2026-10-16'), false);
 
   console.log('\n--- zet de uitsluiting uit: dan komt de onzekere meting terug ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.waitForTimeout(300);
   await page.uncheck('#gaten-uitsluiten');
   await page.waitForTimeout(700);
@@ -154,7 +154,7 @@ const DAGEN = [
 
   console.log('\n--- het hele traject blijft in kalenderdagen ---');
   // Dat is bewust: een klant staat in het weekend ook in het donker.
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.waitForTimeout(300);
   const normTekst = await page.$eval('#status-streef-card', e => e.textContent.replace(/\s+/g, ' ').trim());
   check('traject in kalenderdagen', /hele traject[^.]*in kalenderdagen/.test(normTekst), true);
@@ -164,7 +164,7 @@ const DAGEN = [
   await page.reload();
   await page.waitForTimeout(1000);
   check('na herladen nog aan', await page.evaluate(() => state.gatenUitsluiten), true);
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="beheer"]');
   await page.waitForTimeout(400);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#export-static-btn')]);
   const pad = '/tmp/claude-0/export-meetgaten.html';

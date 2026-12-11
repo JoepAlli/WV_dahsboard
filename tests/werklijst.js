@@ -68,7 +68,7 @@ const dubbelBlok = (o) => blok(o, 60, '3000999-EL', 'Hooigracht 12');
     await page.waitForTimeout(220);
   };
 
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.fill('#new-type-input', OV);
   await page.click('#add-type-btn');
   await page.waitForTimeout(150);
@@ -194,7 +194,7 @@ const dubbelBlok = (o) => blok(o, 60, '3000999-EL', 'Hooigracht 12');
   check('en niet als gemarkeerd', na2.opvolgingVerborgen, 1);
 
   console.log('\n--- in de gedeelde export ---');
-  await page.click('.tab-btn[data-tab="settings"]');
+  await page.click('.tab-btn[data-tab="beheer"]');
   await page.waitForTimeout(300);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#export-static-btn')]);
   const pad = '/tmp/claude-0/export-werklijst.html';
