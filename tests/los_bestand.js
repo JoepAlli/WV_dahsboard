@@ -111,6 +111,35 @@ Datum uitvoering onbekend`;
   if (errsExp.length) fouten++;
   await exp.close();
 
+  console.log('\n--- overstappen vanaf index.html kost geen data ---');
+  // Belangrijk voor de overdracht: een file://-pagina deelt zijn opslag met
+  // andere lokale bestanden in hetzelfde browserprofiel. Wie op zijn eigen
+  // laptop van index.html naar nus-dashboard.html gaat, vindt zijn historie
+  // dus gewoon terug en hoeft niets te importeren.
+  const ctx = await browser.newContext();
+  const een = await ctx.newPage();
+  een.on('dialog', d => d.accept());
+  await een.goto('file:///home/user/WV_dahsboard/index.html');
+  await een.waitForTimeout(700);
+  await een.click('.tab-btn[data-tab="settings"]');
+  await een.fill('#new-type-input', OV);
+  await een.click('#add-type-btn');
+  await een.waitForTimeout(250);
+  await een.click('.tab-btn[data-tab="invoer"]');
+  await een.fill('#paste-input', 'ZZE5A\n' + ['9840000001', '9840000002', '9840000003'].map(blok).join('\n'));
+  await een.waitForTimeout(350);
+  await een.fill('#week-date', '2026-12-10');
+  await een.click('#process-btn');
+  await een.waitForTimeout(400);
+  const viaIndex = await een.evaluate(() => state.snapshots.length);
+
+  await een.goto('file://' + path.join(MAP, 'nus-dashboard.html'));
+  await een.waitForTimeout(900);
+  check('dezelfde opgeslagen updates na de overstap', await een.evaluate(() => state.snapshots.length), viaIndex);
+  check('en hetzelfde type-filter',
+    await een.evaluate(() => state.typeWhitelist.includes('Stra[a]t[en] zonder OV Infra')), true);
+  await ctx.close();
+
   console.log('\n--- blijft werken na herladen ---');
   await page.reload();
   await page.waitForTimeout(900);
