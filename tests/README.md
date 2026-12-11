@@ -32,3 +32,4 @@ IndexedDB en sluit af met `ALLES GOED` of het aantal mislukte controles.
 | `meetgaten.js` | Dat de duur per processtap in werkdagen wordt gerekend (het weekend telt niet mee) en dat metingen over een meetgat worden weggelaten in plaats van als stagnatie te verschijnen |
 | `overgangen.js` | Dat terugstappen in het proces als zodanig worden herkend, inclusief overgangen die stappen overslaan, en dat de richting per overgang klopt |
 | `opstart_robuust.js` | Dat een trage of onbereikbare datamap het dashboard niet blokkeert, en dat bij een laadfout de tabbladen blijven werken met een zichtbare melding |
+| `losse_pagina.js` | Dat index.html zonder de bestanden ernaast uitlegt wat er mist, in plaats van als kale half-werkende pagina te verschijnen |

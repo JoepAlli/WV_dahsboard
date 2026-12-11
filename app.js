@@ -6,6 +6,7 @@
 // nieuwe week verwerken, geen instellingen, geen blokkade-reden bewerken —
 // dat blijft voorbehouden aan het originele dashboard waar de data vandaan komt.
 const STATIC_DATA = window.__DASHBOARD_DATA__ || null;
+window.__NUSDASH_APP__ = true;
 const isStaticExport = !!STATIC_DATA;
 
 /* ---------- Parsing ---------- */

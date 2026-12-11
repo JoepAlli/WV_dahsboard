@@ -147,6 +147,20 @@ historie ís de waarde.
 
 ## 5. De overdracht zelf
 
+> **Iemand anders laten kijken of meewerken.** Stuur nooit alleen
+> `index.html` door, en laat niemand het bestand openen in de webweergave van
+> SharePoint of OneDrive: die serveert alleen die ene pagina en niet
+> `style.css` en `app.js` ernaast. Het dashboard zegt dat tegenwoordig zelf,
+> maar het scheelt uitleg.
+>
+> - **Alleen kijken:** Instellingen → *Delen met je team* → *Exporteer
+>   interactief dashboard*. Dat is één bestand met alles erin; dubbelklikken
+>   en klaar.
+> - **Meewerken:** de hele map (`index.html`, `style.css`, `app.js`,
+>   `export-template.js`) op de eigen computer, en `index.html` daarvandaan
+>   openen. Daarna kan die persoon via Instellingen → *Datamap* dezelfde map
+>   kiezen. Spreek wel af dat één iemand plakt.
+
 **Als er een datamap gekoppeld is** (de makkelijke weg):
 
 1. Geef de projectmap door, of wijs de opvolger de map in Git aan.

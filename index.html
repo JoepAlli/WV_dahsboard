@@ -6,6 +6,54 @@
 <title>NUS Dashboard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%8A%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<script>
+// Bewust hier en bewust inline: als style.css en app.js niet meekomen, is dit
+// het enige stukje code dat nog draait. Zonder deze controle krijg je een
+// pagina die er half uitziet, waarin alle tabbladen tegelijk onder elkaar
+// staan en niets werkt — en dan ga je zoeken naar een storing in het
+// dashboard terwijl er simpelweg bestanden ontbreken.
+//
+// Dat gebeurt in de praktijk op twee manieren: iemand krijgt alleen
+// index.html doorgestuurd, of iemand opent het bestand in de webweergave van
+// SharePoint of OneDrive, die alleen die ene pagina serveert en de bestanden
+// ernaast niet.
+(function () {
+  function controleer() {
+    var cssOk = false, jsOk = false;
+    try {
+      cssOk = !!getComputedStyle(document.documentElement)
+        .getPropertyValue('--surface-1').trim();
+    } catch (e) { cssOk = false; }
+    try { jsOk = !!window.__NUSDASH_APP__; } catch (e) { jsOk = false; }
+    if (cssOk && jsOk) return;
+
+    var mist = [];
+    if (!cssOk) mist.push('style.css');
+    if (!jsOk) mist.push('app.js');
+    document.body.innerHTML =
+      '<div style="max-width:40rem;margin:3rem auto;padding:1.5rem 1.75rem;'
+      + 'font:16px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:#1a1a1a;'
+      + 'border:1px solid #d8d8d8;border-radius:10px;background:#fff">'
+      + '<h1 style="font-size:1.25rem;margin:0 0 .75rem">Dit dashboard mist bestanden</h1>'
+      + '<p style="margin:0 0 1rem">Deze pagina werkt alleen samen met de bestanden die ernaast horen te staan. '
+      + 'Niet geladen: <strong>' + mist.join('</strong> en <strong>') + '</strong>.</p>'
+      + '<p style="margin:0 0 .5rem"><strong>Wil je alleen kijken?</strong> Vraag om het gedeelde dashboardbestand. '
+      + 'Dat is één bestand dat je kunt dubbelklikken en dat alles al in zich heeft.</p>'
+      + '<p style="margin:0 0 .5rem"><strong>Wil je ermee werken?</strong> Je hebt de hele map nodig '
+      + '(index.html, style.css, app.js en export-template.js bij elkaar). Zet die map op je eigen computer '
+      + 'en open index.html daarvandaan.</p>'
+      + '<p style="margin:1rem 0 0;color:#5c5c5c;font-size:.9rem">Open je dit vanuit SharePoint of OneDrive in de browser? '
+      + 'Dat toont alleen deze ene pagina en niet de bestanden ernaast. Synchroniseer de map naar je computer, '
+      + 'of download hem, en open index.html daar.</p>'
+      + '</div>';
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', controleer);
+  } else {
+    controleer();
+  }
+})();
+</script>
 </head>
 <body>
 
