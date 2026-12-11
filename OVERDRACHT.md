@@ -283,7 +283,6 @@ pakketten. Je kunt een bestand openen, iets aanpassen en de pagina verversen.
 | `scripts/build-export-template.js` | Maakt die twee bestanden. Draai dit na elke wijziging. |
 | `tests/` | De Playwright-tests, met een eigen README. |
 | `tools/maptest.html` | Losse testpagina voor de maptoegang (zie hoofdstuk 8). |
-| `tools/ish-koppeling/` | Onderzoek, geen onderdeel van het dashboard. Zie hoofdstuk 9. |
 
 Dat de twee gegenereerde bestanden in Git staan is een keuze: daardoor levert
 `git pull` meteen een werkend `nus-dashboard.html` op, zonder Node. Ze zijn
@@ -346,14 +345,21 @@ dashboard ooit *vanaf* de SharePoint-site geopend in plaats van als lokaal
 bestand, dan vervalt dat bezwaar: dan klopt de oorsprong, stuurt de browser de
 bestaande Alliander-aanmelding mee, en is er geen enkele inlogcode nodig.
 
-**Rechtstreeks uit de ISH lezen is uitgezocht.** In `tools/ish-koppeling/` staat
-het onderzoek naar de OData-service achter de Instandhoudingsapp, met een
-werkend prototype (een Tampermonkey-script en een bookmarklet) dat die service
-daadwerkelijk uitleest. Het is geen onderdeel van het dashboard en wordt er ook
-nergens door aangeroepen; het staat er omdat het de vraag "kan dit plakwerk
-niet automatisch?" met gemeten feiten beantwoordt in plaats van met een
-vermoeden. Begin daar als iemand die vraag opnieuw stelt. De map heeft een eigen
-README.
+**Rechtstreeks uit de ISH lezen is uitgezocht.** De vraag "kan dat plakwerk
+niet automatisch?" krijg je vroeg of laat. Hij is uitgezocht: er is onderzoek
+gedaan naar de OData-service achter de Instandhoudingsapp, met een werkend
+prototype (een Tampermonkey-script en een bookmarklet) dat die service
+daadwerkelijk uitleest, en met gemeten uitkomsten over wat de browser wel en
+niet toestaat.
+
+Het is in december 2026 uit de map gehaald omdat het geen onderdeel van het
+dashboard was en de overdracht alleen rommelig maakte. Het is niet verloren:
+begin bij de README in die map als de vraag opnieuw gesteld wordt.
+
+```
+git show 059d1e6:tools/ish-koppeling/README.md
+git checkout 059d1e6 -- tools/ish-koppeling/
+```
 
 De oude code van de SharePoint-synchronisatie is terug te vinden met:
 
