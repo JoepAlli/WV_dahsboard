@@ -271,6 +271,24 @@ verandert — je kunt dus niets per ongeluk voorgoed wegstoppen.
 De code is gewoon JavaScript, HTML en CSS. Geen framework, geen buildstap, geen
 pakketten. Je kunt een bestand openen, iets aanpassen en de pagina verversen.
 
+**Welk bestand is wat:**
+
+| Bestand | Wat het is |
+|---|---|
+| `index.html` | Het casco: de zeven tabbladen en alle kaarten als lege bakjes. Hier staat geen logica. |
+| `app.js` | Alles wat rekent en tekent. Eén bestand, met secties die beginnen met `/* ---------- Naam ---------- */`. |
+| `style.css` | De opmaak. |
+| `export-template.js` | **Gegenereerd — niet met de hand aanpassen.** Bevat index.html, style.css en app.js als tekst, voor de knop *Delen met je team*. |
+| `nus-dashboard.html` | **Gegenereerd — niet met de hand aanpassen.** Het hele dashboard in één bestand; dit is wat je doorgeeft. |
+| `scripts/build-export-template.js` | Maakt die twee bestanden. Draai dit na elke wijziging. |
+| `tests/` | De Playwright-tests, met een eigen README. |
+| `tools/maptest.html` | Losse testpagina voor de maptoegang (zie hoofdstuk 8). |
+| `tools/ish-koppeling/` | Onderzoek, geen onderdeel van het dashboard. Zie hoofdstuk 9. |
+
+Dat de twee gegenereerde bestanden in Git staan is een keuze: daardoor levert
+`git pull` meteen een werkend `nus-dashboard.html` op, zonder Node. Ze zijn
+samen ruim anderhalve MB; dat is de prijs.
+
 **Twee dingen die je niet mag vergeten:**
 
 1. **Na elke wijziging aan `index.html`, `style.css` of `app.js`:**
@@ -280,10 +298,14 @@ pakketten. Je kunt een bestand openen, iets aanpassen en de pagina verversen.
    Zonder die stap werkt de export voor de werkvoorbereiders nog met de oude
    versie. Dat merk je niet totdat iemand iets mist.
 
-2. **Draai de tests.** Ze staan in `tests/` met een eigen README. Ze openen het
-   dashboard in een echte browser, plakken data en rekenen de uitkomsten na met
-   de hand. Verschillende echte fouten zijn hierdoor gevonden en niet door te
-   lezen.
+2. **Draai de tests.**
+   ```
+   node tests/alles.js
+   ```
+   Dat duurt zo'n drie minuten en eindigt met `17 van 17 tests goed`. Ze openen
+   het dashboard in een echte browser, plakken data en rekenen de uitkomsten na
+   met de hand. Verschillende echte fouten zijn hierdoor gevonden en niet door
+   te lezen — ook fouten die er bij het lezen volkomen onschuldig uitzagen.
 
 De code bevat ongebruikelijk veel commentaar, en dat is met opzet: het legt
 steeds uit *waarom* iets zo is, niet wat de regel doet. Bij twijfel is dat
@@ -324,7 +346,16 @@ dashboard ooit *vanaf* de SharePoint-site geopend in plaats van als lokaal
 bestand, dan vervalt dat bezwaar: dan klopt de oorsprong, stuurt de browser de
 bestaande Alliander-aanmelding mee, en is er geen enkele inlogcode nodig.
 
-De oude code is terug te vinden met:
+**Rechtstreeks uit de ISH lezen is uitgezocht.** In `tools/ish-koppeling/` staat
+het onderzoek naar de OData-service achter de Instandhoudingsapp, met een
+werkend prototype (een Tampermonkey-script en een bookmarklet) dat die service
+daadwerkelijk uitleest. Het is geen onderdeel van het dashboard en wordt er ook
+nergens door aangeroepen; het staat er omdat het de vraag "kan dit plakwerk
+niet automatisch?" met gemeten feiten beantwoordt in plaats van met een
+vermoeden. Begin daar als iemand die vraag opnieuw stelt. De map heeft een eigen
+README.
+
+De oude code van de SharePoint-synchronisatie is terug te vinden met:
 
 ```
 git show 5473995^:app.js
