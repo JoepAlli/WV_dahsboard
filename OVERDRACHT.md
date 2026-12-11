@@ -28,16 +28,30 @@ is, en dat je 'm niet moet kwijtraken.**
 
 ## 2. Hoe je het start
 
-Dubbelklik op `index.html`. Dat is alles. Er is geen installatie, geen server,
-geen inlog en geen netwerkverbinding nodig.
+Er zijn twee manieren, en voor een overdracht is de eerste de makkelijkste.
+
+**`nus-dashboard.html` — het hele dashboard in één bestand.** Dubbelklikken en
+klaar. Geen map, geen bestanden ernaast, niets dat kan ontbreken. Dit is wat je
+doorgeeft aan een opvolger of een collega die meewerkt. Koppel er daarna de
+datamap aan (Instellingen → *Datamap*) en alle historie komt mee.
+
+**`index.html` — de losse bestanden.** Dit is de werkmap waarin wijzigingen
+worden gemaakt. Werkt alleen met `style.css`, `app.js` en `export-template.js`
+ernaast. Na elke wijziging moet `node scripts/build-export-template.js` draaien;
+dat werkt zowel de teamexport als `nus-dashboard.html` bij.
 
 Gebruik **Chrome of Edge**. In Firefox en Safari werkt een deel niet.
 
-> **Belangrijk:** de data hangt aan de browser én aan de map waar je het bestand
-> vandaan opent. Verplaats de map niet zomaar, en gebruik steeds dezelfde
-> browser op dezelfde computer. Zie hoofdstuk 4.
+> **Let op bij delen.** Een HTML-bestand uit een SharePoint-bibliotheek wordt
+> gedownload, niet als pagina geopend; en wie alleen `index.html` downloadt
+> houdt een kale pagina over die nergens op reageert. Het dashboard zegt dat
+> tegenwoordig zelf, met het adres erbij waar het de opmaak zocht. Deel daarom
+> `nus-dashboard.html` (meewerken) of de teamexport (alleen kijken) — die
+> hebben allebei geen buurbestanden nodig.
 
----
+> De data hangt aan de browser én aan de plek waar je het bestand vandaan
+> opent. Gebruik steeds dezelfde browser op dezelfde computer, of koppel een
+> datamap. Zie hoofdstuk 4.
 
 ## 3. De dagelijkse routine
 

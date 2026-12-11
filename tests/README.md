@@ -33,3 +33,4 @@ IndexedDB en sluit af met `ALLES GOED` of het aantal mislukte controles.
 | `overgangen.js` | Dat terugstappen in het proces als zodanig worden herkend, inclusief overgangen die stappen overslaan, en dat de richting per overgang klopt |
 | `opstart_robuust.js` | Dat een trage of onbereikbare datamap het dashboard niet blokkeert, en dat bij een laadfout de tabbladen blijven werken met een zichtbare melding |
 | `losse_pagina.js` | Dat index.html zonder de bestanden ernaast uitlegt wat er mist, in plaats van als kale half-werkende pagina te verschijnen |
+| `los_bestand.js` | Dat nus-dashboard.html in zijn eentje een volwaardig dashboard is: plakken, datamap koppelen en zelf een teamexport maken, zonder buurbestanden |

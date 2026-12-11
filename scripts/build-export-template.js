@@ -29,3 +29,44 @@ window.__EXPORT_HTML_SHELL__ = ${JSON.stringify(shell)};
 `;
 fs.writeFileSync(path.join(rootDir, 'export-template.js'), out);
 console.log('export-template.js geregenereerd (' + out.length + ' bytes).');
+
+// ---------------------------------------------------------------------------
+// Tweede uitvoer: nus-dashboard.html, het hele dashboard in één bestand.
+//
+// index.html haalt style.css en app.js naast zich op. Dat is prettig om in te
+// werken, maar een ramp om te delen: krijgt iemand alleen dat ene bestand, of
+// pakt hij de map niet goed uit, dan ziet hij een kale pagina die nergens op
+// reageert. Dat is in de praktijk precies wat er misging.
+//
+// Dit bestand heeft geen buren nodig. Het is géén bekijk-alleen momentopname
+// (daarvoor is de knop "Delen met je team"): er wordt geen __DASHBOARD_DATA__
+// gezet, dus het start als een volwaardig dashboard met een eigen opslag, en
+// kan dus plakken, markeren, exporteren en aan een datamap gekoppeld worden.
+//
+// De inhoud van export-template.js gaat mee, zodat ook dit bestand zelf weer
+// een teamexport kan maken. Dat kost ruimte — de code zit er dan twee keer in
+// — maar een dashboard waarmee je niets kunt delen is voor een opvolger een
+// halve tool.
+const esc = (str, tag) => str.replace(new RegExp('</(' + tag + ')', 'gi'), '<\\/$1');
+const headMatch = html.match(/<title>([\s\S]*?)<\/title>/);
+const titel = headMatch ? headMatch[1] : 'NUS Dashboard';
+const iconMatch = html.match(/<link rel="icon"[^>]*>/);
+
+const losBestand = `<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${titel}</title>
+${iconMatch ? iconMatch[0] : ''}
+<style>${esc(css, 'style')}</style>
+</head>
+<body>
+${shell}
+<script>${esc(out, 'script')}</script>
+<script>${esc(appJs, 'script')}</script>
+</body>
+</html>
+`;
+fs.writeFileSync(path.join(rootDir, 'nus-dashboard.html'), losBestand);
+console.log('nus-dashboard.html geregenereerd (' + Math.round(losBestand.length / 1024) + ' KB) — één bestand, geen buren nodig.');
