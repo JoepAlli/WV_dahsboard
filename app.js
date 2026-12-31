@@ -97,74 +97,135 @@ const KLANTAANVRAAG_TYPE_RE = /^schakelen\b/i;
 // storing met alleen een uitvoerder die "1" als WV'er worden gelezen.
 const LOSSE_EEN_RE = /^1$/;
 
+// De locatieregel: "Plaats | Straat 12 | 1234 AB". Dit is de enige regel in een
+// plaksel met twee pijpen erin, en dat maakt 'm het ankerpunt van een blok:
+// erboven staat het type, eronder de rest. Nagekeken tegen alle testfixtures en
+// tegen echte plaksels — geen andere regelsoort haalt twee pijpen.
+const LOCATIE_RE = /^[^|]*\|[^|]*\|[^|]*$/;
+
+const ASSET_TYPE_RE = /^(MSR|MSRG|LSKN|LSKOV)$/i;
+const FLAG_LINE_RE = /^[A-Z]+$/;
+const ORDER_NUMMER_RE = /^\d{6,12}$/;
+
+function isDagenRegel(l) { return ON_TIME_RE.test(l) || OVERDUE_RE.test(l) || TODAY_RE.test(l); }
+function isDatumRegel(l) { return /onbekend/i.test(l) || !!parseDutchDate(l); }
+
+// Een regel die tussen blokken staat en dus het einde van het huidige blok
+// markeert: een gebiedscode, een OV-status of een titel-/tellingregel.
+//
+// Let op de volgorde. COUNT_HEADER_RE ("24 Te controleren onderzoeken") is
+// "getal, spatie, tekst", en daar vallen twee regels ónder die midden in een
+// blok horen te staan: "120 dagen verlopen" en een uitvoeringsdatum als
+// "20 nov. 2026 08:00". Zonder deze twee uitzonderingen knipt het blok daar af
+// en raakt de uitvoeringsdatum stilletjes kwijt — precies wat de vergelijking
+// met de oude parser aan het licht bracht.
+function isSectieRegel(l) {
+  if (isDagenRegel(l) || isDatumRegel(l)) return false;
+  return GEBIEDSCODE_RE.test(l) || OV_STATUS_RE.test(l) || COUNT_HEADER_RE.test(l);
+}
+
+// Waar houdt het blok op dat bij de locatieregel op `locIdx` hoort? Bij de
+// volgende sectieregel, of één regel vóór de volgende locatieregel — want díé
+// regel is het type van het blok daarna.
+function blokEinde(lines, locIdx) {
+  for (let j = locIdx + 1; j < lines.length; j++) {
+    if (isSectieRegel(lines[j])) return j;
+    if (LOCATIE_RE.test(lines[j])) return j - 1;
+  }
+  return lines.length;
+}
+
 // Parseert precies één storing vanaf lines[start] en geeft { storing, next } terug,
 // waarbij `next` de regel-index is waar de volgende storing begint. Er wordt geen
 // lege regel tussen storingen verondersteld: veel paste-bronnen plakken alles
 // direct achter elkaar, dus we lopen de regels aan één stuk door.
+//
+// Binnen een blok wordt NIET op volgorde gelezen maar op vorm. Dat is geen
+// nettigheid: de Instandhoudingsapp schuift zijn velden door elkaar als het
+// scherm smaller is. Op een breed scherm staan de dagen-regel en de
+// uitvoeringsdatum achteraan, op een laptop staan ze vooraan — en met een
+// parser die strikt op volgorde las, struikelde die laatste over élk blok
+// ("385 van de 385 blokken kon niet worden herkend"). Je kunt niemand vragen
+// om een breder scherm te kopen, dus leest de parser nu wat hij ziet in plaats
+// van wat hij verwacht.
+//
+// Twee dingen staan wél vast, want die vormen de kop van de kaart en die
+// verschuift niet: het type staat direct boven de locatieregel, en elke andere
+// regel hoort bij het blok eronder.
 function parseOneEntry(lines, start) {
-  let i = start;
-  const type = lines[i++];
+  const type = lines[start];
   if (type === undefined) throw new Error('Onverwacht einde van de tekst');
 
-  const locLine = lines[i++];
+  const locLine = lines[start + 1];
   if (!locLine) throw new Error('Locatieregel ontbreekt na: ' + type);
-  const locParts = locLine.split('|').map(s => s.trim());
-  if (locParts.length < 3) throw new Error('Locatieregel kon niet worden gesplitst op "|": ' + locLine);
-  const [city, street, postcode] = locParts;
+  if (!LOCATIE_RE.test(locLine)) throw new Error('Locatieregel kon niet worden gesplitst op "|": ' + locLine);
+  const [city, street, postcode] = locLine.split('|').map(s => s.trim());
 
-  if (!lines[i] || !ORDER_LABEL_RE.test(lines[i])) throw new Error('Verwachtte "Order:" label, kreeg: ' + lines[i]);
-  i++;
-  const order = lines[i++];
-  if (!order || !/^\d{6,12}$/.test(order)) throw new Error('Ordernummer onherkenbaar: ' + order);
+  const einde = blokEinde(lines, start + 1);
+  if (einde - (start + 2) > MAX_MIDDLE_LINES + 4) {
+    throw new Error(`Blok na ${type} is onwaarschijnlijk lang (${einde - start} regels) — ontbreekt er een locatieregel?`);
+  }
 
-  // Meestal "Asset:" + assetnummer (+ evt. MSR/LSKN/LSKOV op de regel erna).
-  // Is het assetnummer onbekend, dan staat er in plaats daarvan "Coords:" met
-  // de coördinaten als waarde — zonder MSR/LSKN/LSKOV-regel erna.
-  let asset, assetType = null;
-  if (lines[i] && ASSET_LABEL_RE.test(lines[i])) {
-    i++;
-    asset = lines[i++];
-    if (!asset) throw new Error('Assetnummer ontbreekt');
-    if (lines[i] && /^(MSR|MSRG|LSKN|LSKOV)$/i.test(lines[i])) {
-      assetType = lines[i++].toUpperCase();
+  let order = null, asset = null, assetType = null;
+  let daysLeft = null, overdue = false;
+  let executionDate = null, executionDateRaw = null;
+  const flagLines = [];
+  const nameLines = [];
+
+  for (let i = start + 2; i < einde; i++) {
+    const l = lines[i];
+
+    if (ORDER_LABEL_RE.test(l)) {
+      const waarde = lines[i + 1];
+      if (!waarde || !ORDER_NUMMER_RE.test(waarde)) throw new Error('Ordernummer onherkenbaar: ' + waarde);
+      order = waarde;
+      i++;
+      continue;
     }
-  } else if (lines[i] && COORDS_LABEL_RE.test(lines[i])) {
-    i++;
-    asset = lines[i++];
-    if (!asset) throw new Error('Coördinaten ontbreken na "Coords:"');
-  } else {
-    throw new Error('Verwachtte "Asset:" of "Coords:" label, kreeg: ' + lines[i]);
-  }
 
-  const middleLines = [];
-  const middleStart = i;
-  while (i < lines.length && !ON_TIME_RE.test(lines[i]) && !OVERDUE_RE.test(lines[i]) && !TODAY_RE.test(lines[i])) {
-    if (i - middleStart >= MAX_MIDDLE_LINES) {
-      throw new Error(`Geen dagen-regel gevonden binnen ${MAX_MIDDLE_LINES} regels na order ${order}`);
+    // Meestal "Asset:" + assetnummer (+ evt. MSR/LSKN/LSKOV op de regel erna).
+    // Is het assetnummer onbekend, dan staat er in plaats daarvan "Coords:" met
+    // de coördinaten als waarde — zonder MSR/LSKN/LSKOV-regel erna.
+    if (ASSET_LABEL_RE.test(l)) {
+      asset = lines[i + 1];
+      if (!asset) throw new Error('Assetnummer ontbreekt');
+      i++;
+      if (lines[i + 1] && ASSET_TYPE_RE.test(lines[i + 1])) assetType = lines[++i].toUpperCase();
+      continue;
     }
-    middleLines.push(lines[i++]);
-  }
-  if (i >= lines.length) throw new Error(`Geen dagen-regel gevonden voor order ${order}`);
-  let daysLeft, overdue;
-  const mOn = lines[i].match(ON_TIME_RE);
-  if (mOn) { daysLeft = parseInt(mOn[1], 10); overdue = false; }
-  else if (TODAY_RE.test(lines[i])) { daysLeft = 0; overdue = false; }
-  else { const mOff = lines[i].match(OVERDUE_RE); daysLeft = -parseInt(mOff[1], 10); overdue = true; }
-  i++;
+    if (COORDS_LABEL_RE.test(l)) {
+      asset = lines[i + 1];
+      if (!asset) throw new Error('Coördinaten ontbreken na "Coords:"');
+      i++;
+      continue;
+    }
 
-  // De uitvoeringsdatum-regel wordt alleen geconsumeerd als hij ook echt op een
-  // datum/"onbekend" lijkt — anders is het de type-regel van de vólgende storing.
-  let executionDate = null;
-  let executionDateRaw = null;
-  if (i < lines.length && (/onbekend/i.test(lines[i]) || parseDutchDate(lines[i]))) {
-    executionDateRaw = lines[i];
-    if (!/onbekend/i.test(lines[i])) executionDate = parseDutchDate(lines[i]);
-    i++;
+    if (isDagenRegel(l)) {
+      const mOn = l.match(ON_TIME_RE);
+      if (mOn) { daysLeft = parseInt(mOn[1], 10); overdue = false; }
+      else if (TODAY_RE.test(l)) { daysLeft = 0; overdue = false; }
+      else { daysLeft = -parseInt(l.match(OVERDUE_RE)[1], 10); overdue = true; }
+      continue;
+    }
+
+    if (executionDateRaw === null && isDatumRegel(l)) {
+      executionDateRaw = l;
+      if (!/onbekend/i.test(l)) executionDate = parseDutchDate(l);
+      continue;
+    }
+
+    // Een losgeraakte MSR/MSRG-regel is het assettype, geen vlag: zonder deze
+    // uitzondering zou 'ie als vlagregel worden gelezen en het assettype leeg
+    // blijven zodra de app de velden anders neerzet.
+    if (assetType === null && ASSET_TYPE_RE.test(l)) { assetType = l.toUpperCase(); continue; }
+
+    if (FLAG_LINE_RE.test(l)) { flagLines.push(l); continue; }
+    if (!LOSSE_EEN_RE.test(l)) nameLines.push(l);
   }
 
-  const flagLineRe = /^[A-Z]+$/;
-  const flagLines = middleLines.filter(l => flagLineRe.test(l));
-  const nameLines = middleLines.filter(l => !flagLineRe.test(l) && !LOSSE_EEN_RE.test(l));
+  if (order === null) throw new Error('Verwachtte een "Order:"-regel in het blok na: ' + type);
+  if (asset === null) throw new Error('Verwachtte "Asset:" of "Coords:" in het blok na order ' + order);
+  if (daysLeft === null) throw new Error(`Geen dagen-regel gevonden voor order ${order}`);
 
   let wvNaam = null;
   if (nameLines.length >= 2) wvNaam = nameLines[0]; // 1e naam = WV'er; 2e = uitvoerder (genegeerd)
@@ -177,12 +238,15 @@ function parseOneEntry(lines, start) {
     type, city, street, postcode, order, asset, assetType,
     wvNaam, names: nameLines, flags, daysLeft, overdue, executionDate, executionDateRaw,
   };
-  return { storing, next: i };
+  return { storing, next: einde };
 }
 
-function findNextOrderLabel(lines, from) {
+// Herstelpunt na een onleesbaar blok: de eerstvolgende locatieregel. Die ligt
+// vast, waar de losse velden binnen een blok dat niet doen — dus is dit het
+// enige houvast dat niet meeschuift met de schermbreedte.
+function findNextLocatieRegel(lines, from) {
   for (let j = from; j < lines.length; j++) {
-    if (ORDER_LABEL_RE.test(lines[j])) return j;
+    if (LOCATIE_RE.test(lines[j])) return j;
   }
   return -1;
 }
@@ -224,12 +288,12 @@ function parseText(raw) {
       i = next;
     } catch (e) {
       errors.push({ message: e.message, raw: lines.slice(start, start + 8).join('\n') });
-      // Herstel: zoek de eerstvolgende "Order:"-regel en begin twee regels
-      // daarvoor (type + locatie) opnieuw, zodat één kapot blok niet de rest
-      // van de plak-tekst laat verdwijnen.
-      const nextOrder = findNextOrderLabel(lines, start + 1);
-      if (nextOrder === -1) break;
-      i = Math.max(nextOrder - 2, start + 1);
+      // Herstel: zoek de eerstvolgende locatieregel en begin één regel daarvoor
+      // (het type) opnieuw, zodat één kapot blok niet de rest van de plak-tekst
+      // laat verdwijnen.
+      const nextLoc = findNextLocatieRegel(lines, start + 2);
+      if (nextLoc === -1) break;
+      i = Math.max(nextLoc - 1, start + 1);
     }
   }
   return { storingen, errors };

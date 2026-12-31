@@ -218,6 +218,21 @@ document: de valkuil zit in het plakken, niet in de techniek.
 Dit zijn de keuzes waar iemand anders anders over kan denken. Ze staan hier
 zodat je weet dát ze gemaakt zijn, en waarom.
 
+**De parser leest een blok op vorm, niet op volgorde.** Dat ziet er omslachtiger
+uit dan nodig, en dat is het niet. De Instandhoudingsapp schuift zijn velden
+door elkaar als het scherm smaller is: op een breed scherm staan de dagen-regel
+en de uitvoeringsdatum achteraan een blok, op een laptop staan ze vooraan.
+Zelfde selectie, zelfde weergave, andere tekst op het klembord. Een parser die
+strikt op volgorde las, struikelde daardoor over élk blok — een collega kreeg
+"385 van de 385 blokken kon niet worden herkend" en er was niets mis met zijn
+data.
+
+Twee dingen liggen nog wel vast, want dat is de kop van de kaart en die
+verschuift niet: het type staat direct boven de adresregel, en de adresregel is
+de enige regel met twee pijpen erin. Die regel is daarmee het ankerpunt waarop
+de blokgrenzen worden bepaald. Gaat er ooit iets mis met het inlezen, kijk daar
+dan eerst. `tests/parser_volgorde.js` legt dit allemaal vast.
+
 **Beheer en Meetafspraken zijn twee aparte tabbladen, en dat is niet voor de
 sier.** Ze waren één tabblad "Instellingen". Daar stonden knoppen over je data
 (back-up, datamap, export) tussen knoppen die bepalen wát er gerekend wordt
@@ -315,7 +330,7 @@ samen ruim anderhalve MB; dat is de prijs.
    ```
    node tests/alles.js
    ```
-   Dat duurt zo'n drie minuten en eindigt met `18 van 18 tests goed`. Ze openen
+   Dat duurt zo'n drie minuten en eindigt met `19 van 19 tests goed`. Ze openen
    het dashboard in een echte browser, plakken data en rekenen de uitkomsten na
    met de hand. Verschillende echte fouten zijn hierdoor gevonden en niet door
    te lezen — ook fouten die er bij het lezen volkomen onschuldig uitzagen.
