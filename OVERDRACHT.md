@@ -361,7 +361,7 @@ samen ruim anderhalve MB; dat is de prijs.
    ```
    node tests/alles.js
    ```
-   Dat duurt zo'n drie minuten en eindigt met `19 van 19 tests goed`. Ze openen
+   Dat duurt zo'n drie minuten en eindigt met `20 van 20 tests goed`. Ze openen
    het dashboard in een echte browser, plakken data en rekenen de uitkomsten na
    met de hand. Verschillende echte fouten zijn hierdoor gevonden en niet door
    te lezen — ook fouten die er bij het lezen volkomen onschuldig uitzagen.

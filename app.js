@@ -7137,6 +7137,81 @@ function renderTypeWhitelist() {
   });
 }
 
+// Elke subklacht die ooit in een plaksel heeft gestaan, met hoeveel orders en
+// wanneer voor het eerst en het laatst.
+//
+// Dit bestaat omdat het type-filter stil is. Staat een subklacht er niet in,
+// dan telt hij nergens mee — geen tegel, geen grafiek, geen lijst — en dat zie
+// je alleen aan de melding boven de Data-pagina, die uitsluitend naar je
+// láátste plaksel kijkt. Een subklacht die in oktober één keer langskwam en
+// daarna verdween, is dus ongemerkt buiten alles gebleven. Hier staat hij wel.
+//
+// Geteld wordt over de ruwe plaksels, niet over de samengevoegde dagen: de
+// vraag is wat je werkelijk hebt geplakt. Klantaanvragen blijven erbuiten; die
+// vallen met opzet buiten het type-filter en zouden hier onterecht als
+// "telt niet mee" verschijnen.
+function buildSubklachten() {
+  const per = new Map();
+  state.snapshots.forEach(sn => (sn.storingen || []).forEach(s => {
+    if (isKlantaanvraag(s)) return;
+    let r = per.get(s.type);
+    if (!r) { r = { type: s.type, orders: new Set(), eerst: sn.week, laatst: sn.week }; per.set(s.type, r); }
+    r.orders.add(s.order);
+    if (sn.week < r.eerst) r.eerst = sn.week;
+    if (sn.week > r.laatst) r.laatst = sn.week;
+  }));
+  const rijen = Array.from(per.values())
+    .map(r => ({ type: r.type, orders: r.orders.size, eerst: r.eerst, laatst: r.laatst, telt: state.typeWhitelist.includes(r.type) }))
+    // Wat niet meetelt eerst: dat is waar je naar kijkt. Daarbinnen op aantal,
+    // want één order die er ooit even stond is iets anders dan honderd.
+    .sort((a, b) => (a.telt === b.telt ? 0 : a.telt ? 1 : -1) || b.orders - a.orders || a.type.localeCompare(b.type));
+  const buiten = rijen.filter(r => !r.telt);
+  return { rijen, buiten, ordersBuiten: buiten.reduce((n, r) => n + r.orders, 0) };
+}
+
+function renderSubklachtenCard() {
+  const el = document.getElementById('subklachten-body');
+  if (!el) return;
+  const { rijen, buiten, ordersBuiten } = buildSubklachten();
+  if (rijen.length === 0) {
+    el.innerHTML = '<p class="muted small">Nog niets geplakt, dus nog geen subklachten gezien.</p>';
+    return;
+  }
+
+  const kop = buiten.length === 0
+    ? `<p class="prognose-headline">Alle <strong>${rijen.length}</strong> subklachten die je ooit hebt geplakt tellen mee. Er valt niets buiten de boot.</p>`
+    : `<p class="prognose-headline"><strong>${buiten.length}</strong> van de ${rijen.length} subklachten ${buiten.length === 1 ? 'telt' : 'tellen'} niet mee, samen <strong>${ordersBuiten}</strong> order${ordersBuiten === 1 ? '' : 's'}. Die ${ordersBuiten === 1 ? 'is' : 'zijn'} nooit in een tegel, grafiek of lijst verschenen.</p>`;
+
+  const lichaam = rijen.map(r => `<tr${r.telt ? '' : ' class="subklacht-buiten"'}>
+      <td>${esc(r.type)}</td>
+      <td class="num">${r.orders}</td>
+      <td>${esc(fmtDag(r.eerst, true))}</td>
+      <td>${esc(fmtDag(r.laatst, true))}</td>
+      <td>${r.telt
+        ? '<span class="muted small">telt mee</span>'
+        : (isStaticExport
+          ? '<span class="muted small">telt niet mee</span>'
+          : `<button class="btn-link add-subklacht" data-type="${esc(r.type)}">laten meetellen</button>`)}</td>
+    </tr>`).join('');
+
+  el.innerHTML = `${kop}
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Subklacht</th><th class="num">Orders</th><th>Eerst gezien</th><th>Laatst gezien</th><th></th></tr></thead>
+        <tbody>${lichaam}</tbody>
+      </table>
+    </div>
+    <p class="muted small">Geteld over alles wat je ooit hebt geplakt, dus ook over storingen die allang zijn opgelost. Klantaanvragen staan er niet bij: die vallen met opzet buiten het type-filter. Tikfouten en varianten in de Instandhoudingsapp leveren hier aparte regels op — dat is geen storing van het dashboard maar van de bron, en het is wel het makkelijkst hier te zien.</p>`;
+
+  el.querySelectorAll('.add-subklacht').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      if (!state.typeWhitelist.includes(btn.dataset.type)) state.typeWhitelist.push(btn.dataset.type);
+      await saveTypeWhitelist(state.typeWhitelist);
+      renderDashboardFromState();
+    });
+  });
+}
+
 // Eén invoerveld per status, met de gemeten mediaan als grijze hint ernaast.
 // Die hint is het punt van deze kaart: je zet een streefwaarde pas zinnig als
 // je weet wat het nu doet.
@@ -7312,6 +7387,7 @@ function renderDashboardFromState() {
   const previousVisible = previous ? typeFiltered(previous.storingen) : null;
 
   renderTypeWhitelist();
+  renderSubklachtenCard();
   renderStatusStreefCard();
   renderBlokkadeUitsluitenCard();
   renderMeetGatenCard();
@@ -7444,6 +7520,7 @@ function tekenAllesNaLaden() {
   if (state.snapshots.length > 0) { renderDashboardFromState(); return; }
   setDashboardEmpty('dashboard', 'dashboard-empty', true);
   renderTypeWhitelist();
+  renderSubklachtenCard();
   renderStatusStreefCard();
   renderBlokkadeUitsluitenCard();
   renderMeetGatenCard();

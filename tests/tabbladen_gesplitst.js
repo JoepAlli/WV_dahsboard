@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 
 const BEHEER = ['backup-card', 'datamap-card', 'cleanup-card', 'static-export-card', 'wv-gebied-card'];
 const METING = ['capaciteit-card', 'status-streef-card', 'meetgaten-card', 'blokkade-card',
-                'bijna-verlopen-card', 'type-filter-card'];
+                'bijna-verlopen-card', 'type-filter-card', 'subklachten-card'];
 
 (async () => {
   let fouten = 0;

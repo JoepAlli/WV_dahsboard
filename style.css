@@ -1292,6 +1292,15 @@ tr.detail-row > td {
    is geen storing in het dashboard maar een feit over de buitenwereld. */
 .geblokkeerd-cel { color: var(--status-warning, var(--text-primary)); font-weight: 600; }
 
+/* Een subklacht die buiten het type-filter valt en dus nergens in meetelt.
+   Die staan bovenaan in de tabel, want dat is waar je naar kijkt — de streep
+   in de marge maakt in één oogopslag duidelijk waar die groep ophoudt. */
+.subklacht-buiten td:first-child {
+  box-shadow: inset 3px 0 0 var(--status-warning);
+  padding-left: 11px;
+  font-weight: 600;
+}
+
 /* Een tussenkop binnen een kaart: de kaart "Blijft liggen" beantwoordt drie
    vragen achter elkaar (oordeel, lichtingen, werklijst) en zonder kopjes loopt
    dat in elkaar over. Kleiner dan de kaarttitel, want het is een onderdeel. */
