@@ -7150,6 +7150,11 @@ function renderTypeWhitelist() {
 // vraag is wat je werkelijk hebt geplakt. Klantaanvragen blijven erbuiten; die
 // vallen met opzet buiten het type-filter en zouden hier onterecht als
 // "telt niet mee" verschijnen.
+//
+// De subklacht komt in de Instandhoudingsapp uit een keuzemenu, dus deze lijst
+// is eindig en bevat geen verschrijvingen. Een onbekende regel betekent dus
+// altijd hetzelfde: er is een keuze aan dat menu toegevoegd. Geen reden om hier
+// te gaan normaliseren of fuzzy te matchen.
 function buildSubklachten() {
   const per = new Map();
   state.snapshots.forEach(sn => (sn.storingen || []).forEach(s => {
@@ -7201,7 +7206,7 @@ function renderSubklachtenCard() {
         <tbody>${lichaam}</tbody>
       </table>
     </div>
-    <p class="muted small">Geteld over alles wat je ooit hebt geplakt, dus ook over storingen die allang zijn opgelost. Klantaanvragen staan er niet bij: die vallen met opzet buiten het type-filter. Tikfouten en varianten in de Instandhoudingsapp leveren hier aparte regels op — dat is geen storing van het dashboard maar van de bron, en het is wel het makkelijkst hier te zien.</p>`;
+    <p class="muted small">Geteld over alles wat je ooit hebt geplakt, dus ook over storingen die allang zijn opgelost. Klantaanvragen staan er niet bij: die vallen met opzet buiten het type-filter. De subklacht wordt in de Instandhoudingsapp uit een keuzemenu gekozen, dus deze lijst is eindig en er staan geen verschrijvingen in: verschijnt er een subklacht die je nog niet kende, dan is er een keuze aan dat menu toegevoegd. Dan is het aan jou om te bepalen of die meetelt — gebeurt er niets, dan blijft hij buiten elk cijfer.</p>`;
 
   el.querySelectorAll('.add-subklacht').forEach(btn => {
     btn.addEventListener('click', async () => {
