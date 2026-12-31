@@ -2855,6 +2855,10 @@ function renderTypeOnbekendNotice() {
 // is bijgewerkt — want een lijst die je een week niet plakt, blijft een week
 // lang onveranderd meetellen.
 function renderLijstKeuze() {
+  // Hier meegelift omdat dit de enige functie is die op élke weg langskomt
+  // waarop het invoerscherm wordt bijgewerkt: na het verwerken, bij het
+  // opstarten, en ook als er nog helemaal niets is geplakt.
+  if (!isStaticExport) renderLaatstePlakactie();
   document.querySelectorAll('#lijst-soort button[data-lijst]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.lijst === state.lijstSoort);
   });
@@ -4134,6 +4138,40 @@ let chronoCacheSleutel = null;
 // Wanneer is elk overzicht voor het laatst geplakt? Met twee lijsten die
 // onafhankelijk worden ververst is dat geen detail: een klantaanvraag die
 // allang weg is blijft in beeld tot dat overzicht opnieuw wordt geplakt.
+// De laatst verwerkte plakactie, met een knop om 'm terug te draaien.
+//
+// Dit bestaat omdat een verkeerd plaksel tot nu toe definitief was. Plak je
+// per ongeluk een halve lijst, dan wordt alles wat ontbreekt als opgelost
+// geboekt — en dat zit meteen in de doorlooptijden, de boxplot en de
+// lichtingen. De waarschuwing bij het verwerken vangt het grove geval af,
+// maar die klik je weg of je merkt het pas een uur later. Dan moest je een
+// back-up terugzetten, áls je die had.
+//
+// Alleen de laatste, en alleen tot de volgende plakactie: dit is een
+// terugknop voor een verse vergissing, geen beheer van de historie. Wie verder
+// terug wil, zet een back-up terug via Beheer.
+function renderLaatstePlakactie() {
+  const el = document.getElementById('laatste-plakactie');
+  if (!el) return;
+  const laatste = state.snapshots.slice().sort((a, b) => a.savedAt.localeCompare(b.savedAt)).pop();
+  if (!laatste) { el.innerHTML = ''; return; }
+  el.innerHTML = `Laatst verwerkt: <strong>${laatste.storingen.length}</strong> regels als ${esc(LIJST_LABELS[lijstSoortVan(laatste)])} op ${esc(fmtDag(laatste.week, true))}, opgeslagen ${esc(fmtDate(laatste.savedAt))}. `
+    + `<button type="button" class="btn-link" id="plakactie-terug">Deze plakactie ongedaan maken</button>`;
+  document.getElementById('plakactie-terug').addEventListener('click', async () => {
+    const door = confirm(`De laatste plakactie terugdraaien?\n\n${laatste.storingen.length} regels als ${LIJST_LABELS[lijstSoortVan(laatste)]} op ${laatste.week}.\n\nDe stand van daarvóór komt terug. Dit kan niet nog een keer: alleen de laatste plakactie is terug te draaien.`);
+    if (!door) return;
+    const snaps = (await loadSnapshots()).filter(sn => sn.savedAt !== laatste.savedAt);
+    await saveSnapshots(snaps);
+    state.snapshots = snaps;
+    // tekenAllesNaLaden en niet renderDashboardFromState: na het terugdraaien
+    // van de eerste plakactie is er niets meer, en dan hoort het lege scherm
+    // terug te komen in plaats van de laatste stand te blijven staan.
+    tekenAllesNaLaden();
+    const statusEl = document.getElementById('process-status');
+    if (statusEl) statusEl.textContent = 'Plakactie teruggedraaid.';
+  });
+}
+
 function lijstBijgewerkt() {
   const per = {};
   state.snapshots.slice()
@@ -4322,7 +4360,12 @@ function renderTempoCard() {
     oordeel = `<p class="prognose-headline">${gemetenBasis}: je loopt <strong class="prognose-bad">${tekort.toFixed(1)} per week achter</strong>. Blijft dit zo, dan staan er over 8 weken ongeveer <strong>${over8}</strong> open in plaats van ${t.open}.</p>`;
   } else if (krimpt) {
     const wekenLeeg = t.open / tekort;
-    const extra = wekenLeeg <= 52 ? ` Bij dit tempo is de huidige voorraad over ongeveer ${Math.round(wekenLeeg)} weken weggewerkt.` : '';
+    // Afronden op hele weken maakt van "nog een halve week" een "0 weken", en
+    // dat leest als een storing in het dashboard in plaats van als goed
+    // nieuws. Onder de anderhalve week dus in woorden.
+    const extra = wekenLeeg > 52 ? ''
+      : wekenLeeg < 1.5 ? ' Bij dit tempo is de huidige voorraad binnen een week of twee weggewerkt.'
+      : ` Bij dit tempo is de huidige voorraad over ongeveer ${Math.round(wekenLeeg)} weken weggewerkt.`;
     oordeel = `<p class="prognose-headline">${gemetenBasis}: je werkt de voorraad in met <strong class="prognose-good">${tekort.toFixed(1)} per week</strong>.${extra}</p>`;
   } else {
     oordeel = `<p class="prognose-headline">${gemetenBasis}: dat is <strong>in evenwicht</strong> — de voorraad blijft rond de ${t.open} storingen hangen.</p>`;
@@ -5217,14 +5260,24 @@ function renderLiggenblijversCard() {
     const pct = Math.round(f.aandeel * 100);
     // Bij een eerlijke wachtrij komt ongeveer de helft uit de oudste helft.
     // Ver daaronder betekent dat er voor het makkelijkste werk wordt gekozen.
+    //
+    // Er hoort ook een bovengrens bij. Zonder die grens viel álles boven de
+    // 45% in de middelste bak, dus kreeg 79% — en zelfs 100% — te horen dat
+    // het "rond de 50%" lag en dat oud en nieuw even hard aan de beurt kwamen.
+    // Dat was onwaar, en het verzweeg het enige goede nieuws dat deze kaart
+    // kan geven: dat de oude bak juist wordt ingelopen.
     const slecht = f.aandeel < 0.35;
     const matig = !slecht && f.aandeel < 0.45;
-    oordeel = `<p class="prognose-headline">Van de ${f.afgesloten} storingen die je de laatste ${f.venster} dagen hebt afgesloten ${f.uitOudsteHelft === 1 ? 'kwam er <strong>1</strong>' : `kwamen er <strong>${f.uitOudsteHelft}</strong>`} uit de oudste helft van de bak: <strong class="${slecht ? 'prognose-bad' : ''}">${pct}%</strong>. `
+    const goed = f.aandeel > 0.60;
+    const kleur = slecht ? ' class="prognose-bad"' : goed ? ' class="prognose-good"' : '';
+    oordeel = `<p class="prognose-headline">Van de ${f.afgesloten} storingen die je de laatste ${f.venster} dagen hebt afgesloten ${f.uitOudsteHelft === 1 ? 'kwam er <strong>1</strong>' : `kwamen er <strong>${f.uitOudsteHelft}</strong>`} uit de oudste helft van de bak: <strong${kleur}>${pct}%</strong>. `
       + (slecht
           ? `Bij een eerlijke wachtrij is dat rond de 50%, dus de oude bak blijft structureel liggen terwijl nieuw werk wordt weggezet.</p>`
           : matig
             ? `Dat is iets onder de 50% die je bij een eerlijke wachtrij verwacht — de oude bak komt wel aan de beurt, maar als laatste.</p>`
-            : `Dat is rond de 50% die je bij een eerlijke wachtrij verwacht: oud en nieuw komen even hard aan de beurt.</p>`);
+            : goed
+              ? `Dat is ruim boven de 50% van een eerlijke wachtrij: er wordt met voorrang uit de oude bak gewerkt, dus de achterstand loopt in.</p>`
+              : `Dat is rond de 50% die je bij een eerlijke wachtrij verwacht: oud en nieuw komen even hard aan de beurt.</p>`);
   }
   if (o.oudste) {
     oordeel += `<p class="muted small">De oudste storing die nog openstaat is ${orderLinkHtml(o.oudste.order)}: <strong>${o.oudste.leeftijd} dagen</strong>, binnen sinds ${esc(fmtDag(o.oudste.eerstGezien, true))}${o.oudste.geblokkeerd ? ' (geblokkeerd)' : ''}.</p>`;
@@ -5259,7 +5312,7 @@ function renderLiggenblijversCard() {
   // de stand van de wachtrij, niet het werk.
   const lijstBlok = o.rijen.length === 0
     ? `<p class="muted small">Geen storing is door ${LIGGEN_MIN_VOORBIJ} of meer jongere afsluitingen voorbijgestreefd. De wachtrij wordt op volgorde geholpen.</p>`
-    : `<p class="prognose-headline"><strong>${o.rijen.length}</strong> ${o.rijen.length === 1 ? 'storing wordt' : 'storingen worden'} links en rechts ingehaald: er zijn ${LIGGEN_MIN_VOORBIJ} of meer jongere storingen afgesloten terwijl ${o.rijen.length === 1 ? 'deze' : 'die'} bleef${o.rijen.length === 1 ? '' : 'en'} staan.`
+    : `<p class="prognose-headline"><strong>${o.rijen.length}</strong> ${o.rijen.length === 1 ? 'storing wordt' : 'storingen worden'} links en rechts ingehaald: er zijn ${LIGGEN_MIN_VOORBIJ} of meer jongere storingen afgesloten terwijl ${o.rijen.length === 1 ? 'deze bleef' : 'die bleven'} staan.`
       + (isStaticExport ? '' : ` <button type="button" class="btn-link" data-goto-werklijst="voorbijgestreefd">Bekijk ze in de werklijst</button>`)
       + `</p>`;
 
@@ -5786,6 +5839,15 @@ function renderBoxplotCard() {
 // De plot laat de scheefheid zien, maar alleen als je hem leest. Deze regel
 // zegt het in woorden voor de status waar P50 en P90 het verst uit elkaar
 // liggen: daar zit het probleem bij een paar gevallen en niet bij de hele bak.
+//
+// "Het verst uit elkaar" is een VERSCHIL in werkdagen, niet een verhouding.
+// Daar stond eerst een sortering op P90/P50, en die wees stelselmatig de
+// verkeerde stap aan: in werkdagen zijn dit kleine gehele getallen, dus de
+// stap met mediaan 1 wint bijna altijd. Een stap van 1 → 4 dagen kreeg zo de
+// kop boven een stap van 2 → 8, terwijl die tweede vier keer zoveel dagen
+// kost. De verhouding blijft wel als drempel staan: zonder die eis zou
+// 20 → 24 dagen ook "een staart" heten, terwijl daar de hele bak traag is.
+const STAART_MIN_DAGEN = 2;
 function boxplotStaartKop(rijen) {
   const scheef = rijen
     .filter(r => r.box && r.waarden.length >= MIN_METINGEN_P90)
@@ -5793,8 +5855,8 @@ function boxplotStaartKop(rijen) {
       const a = r.waarden.slice().sort((x, y) => x - y);
       return { label: r.label, p50: percentiel(a, 0.5), p90: percentiel(a, 0.9) };
     })
-    .filter(r => r.p50 > 0 && r.p90 / r.p50 >= STAART_RATIO)
-    .sort((a, b) => (b.p90 / b.p50) - (a.p90 / a.p50))[0];
+    .filter(r => r.p50 > 0 && r.p90 / r.p50 >= STAART_RATIO && r.p90 - r.p50 >= STAART_MIN_DAGEN)
+    .sort((a, b) => (b.p90 - b.p50) - (a.p90 - a.p50))[0];
   if (!scheef) return '';
   return `<p class="prognose-headline">Bij <strong>${esc(scheef.label)}</strong> zit het verschil vooral in de staart: de helft is er binnen ${dagenAfgerond(scheef.p50)} doorheen, maar één op de tien doet er ${dagenAfgerond(scheef.p90)} of langer over.</p>`;
 }
@@ -5871,7 +5933,7 @@ function boxplotSvgHtml(rijen) {
     const buiten = b.uitschieters.filter(w => w > max);
     const binnenBeeld = b.uitschieters.filter(w => w <= max);
     const randMerk = buiten.length
-      ? `<text x="${cx}" y="${BOX_MARGE.boven - 2}" text-anchor="middle" class="box-buiten-label"><title>${buiten.length} uitschieter${buiten.length === 1 ? '' : 's'} vallen buiten deze schaal, tot ${dagenAfgerond(b.max)} — kies "Inclusief uitschieters" om ze te zien</title>▲${buiten.length}</text>`
+      ? `<text x="${cx}" y="${BOX_MARGE.boven - 2}" text-anchor="middle" class="box-buiten-label"><title>${buiten.length} uitschieter${buiten.length === 1 ? ' valt' : 's vallen'} buiten deze schaal, tot ${dagenAfgerond(b.max)} — kies "Inclusief uitschieters" om ze te zien</title>▲${buiten.length}</text>`
       : '';
     const titel = `${r.label} — ${b.n} metingen · P25 ${dagenAfgerond(b.q1)} · P50 ${dagenAfgerond(b.mediaan)} · P75 ${dagenAfgerond(b.q3)} · bereik ${dagenAfgerond(b.laag)}–${dagenAfgerond(b.hoog)}`
       + (b.uitschieters.length ? ` · ${b.uitschieters.length} uitschieter${b.uitschieters.length === 1 ? '' : 's'} tot ${dagenAfgerond(b.max)}` : '');
@@ -7551,6 +7613,10 @@ const MAP_TIJDSLIMIET_MS = 20000;
 function tekenAllesNaLaden() {
   if (state.snapshots.length > 0) { renderDashboardFromState(); return; }
   setDashboardEmpty('dashboard', 'dashboard-empty', true);
+  // Ook het invoerscherm, want zonder data hoort de terugknop van de laatste
+  // plakactie te verdwijnen. Stond die er nog, dan wees hij naar een plakactie
+  // die niet meer bestaat.
+  renderLijstKeuze();
   renderTypeFilterCard();
   renderStatusStreefCard();
   renderBlokkadeUitsluitenCard();
@@ -7778,8 +7844,22 @@ function wireEvents() {
     const vorigeVanLijst = snaps.slice()
       .sort((a, b) => a.savedAt.localeCompare(b.savedAt))
       .filter(sn => lijstSoortVan(sn) === lijst).pop();
-    if (vorigeVanLijst && vorigeVanLijst.storingen.length >= 5 && storingen.length < vorigeVanLijst.storingen.length * 0.4) {
-      const door = confirm(`Deze plakactie bevat ${storingen.length} regels, terwijl "${LIJST_LABELS[lijst]}" er de vorige keer ${vorigeVanLijst.storingen.length} had.\n\nAlles wat niet in de lijst staat geldt als opgelost. Klopt het dat dit de volledige lijst is, en dat je de juiste lijstsoort hebt gekozen?`);
+    // Tweede signaal: de lijst is ineens veel korter. Dit stond op 40% — dan
+    // moest je bijna tweederde kwijt zijn voordat er iets gebeurde, en een
+    // plaksel waarin de hélft ontbrak ging er geruisloos doorheen. Elke
+    // ontbrekende order wordt als opgelost geboekt, en dat vervuilt de
+    // doorlooptijden, de boxplot en de lichtingen in "Blijft liggen" voorgoed.
+    //
+    // Nu bij een kwart of meer weg, met een ondergrens van 5 orders zodat
+    // kleine lijsten geen
+    // gezeur opleveren. Dat moet zeldzaam blijven: gaat dit elke week af, dan
+    // klik je het weg zonder te lezen en is het niets meer waard — dan is de
+    // drempel te scherp en mag hij omhoog.
+    const vorigAantal = vorigeVanLijst ? vorigeVanLijst.storingen.length : 0;
+    const weg = vorigAantal - storingen.length;
+    if (vorigAantal >= 5 && weg >= 5 && storingen.length <= vorigAantal * 0.75) {
+      const pct = Math.round((weg / vorigAantal) * 100);
+      const door = confirm(`Deze plakactie bevat ${storingen.length} regels, terwijl "${LIJST_LABELS[lijst]}" er op ${vorigeVanLijst.week} ${vorigAantal} had. Dat is ${weg} minder (${pct}%).\n\nAlles wat niet in de lijst staat wordt als opgelost geboekt, en dat telt mee in alle doorlooptijden. Klopt het dat dit de volledige lijst is, en dat je de juiste lijstsoort hebt gekozen?`);
       if (!door) { statusEl.textContent = 'Niets opgeslagen — kies eventueel eerst de juiste lijst hierboven.'; return; }
     }
 

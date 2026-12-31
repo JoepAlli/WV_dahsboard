@@ -99,6 +99,18 @@ gaat er niets kapot, maar als je een onvolledige lijst plakt, lijken alle
 ontbrekende storingen opgelost.** Plak dus altijd de hele lijst, nooit een
 gefilterd deel.
 
+Dat is de enige vergissing in dit dashboard die data beschadigt in plaats van
+alleen een scherm, want die nep-afsluitingen gaan meteen mee in de
+doorlooptijden, de boxplot en de lichtingen. Er staan daarom twee vangnetten
+onder:
+
+- **Een waarschuwing bij het verwerken** als de lijst een kwart of meer korter
+  is dan de vorige keer. Die noemt beide aantallen, zodat je kunt zien of het
+  klopt. Lees hem; hij gaat zelden af.
+- **Een terugknop onder het plakvak**, die de laatste plakactie ongedaan maakt.
+  Alleen de laatste, en alleen tot je opnieuw plakt — merk je het pas twee
+  dagen later, dan is een back-up terugzetten via Beheer de enige weg.
+
 ---
 
 ## 4. De data — lees dit
@@ -369,7 +381,7 @@ samen ruim anderhalve MB; dat is de prijs.
    ```
    node tests/alles.js
    ```
-   Dat duurt zo'n drie minuten en eindigt met `21 van 21 tests goed`. Ze openen
+   Dat duurt zo'n drie minuten en eindigt met `22 van 22 tests goed`. Ze openen
    het dashboard in een echte browser, plakken data en rekenen de uitkomsten na
    met de hand. Verschillende echte fouten zijn hierdoor gevonden en niet door
    te lezen — ook fouten die er bij het lezen volkomen onschuldig uitzagen.

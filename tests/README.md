@@ -10,7 +10,7 @@ Alles draaien (doe dit na elke wijziging, samen met
 
     NODE_PATH=/opt/node22/lib/node_modules node tests/alles.js
 
-Dat duurt zo'n drie minuten en eindigt met `21 van 21 tests goed`. Alleen van
+Dat duurt zo'n drie minuten en eindigt met `22 van 22 tests goed`. Alleen van
 een mislukte test komt de uitvoer in beeld. Eén test los draaien:
 
     NODE_PATH=/opt/node22/lib/node_modules node tests/<bestand>.js
@@ -40,6 +40,7 @@ IndexedDB en sluit af met `ALLES GOED` of het aantal mislukte controles.
 | `opstart_robuust.js` | Dat een trage of onbereikbare datamap het dashboard niet blokkeert, en dat bij een laadfout de tabbladen blijven werken met een zichtbare melding |
 | `losse_pagina.js` | Dat index.html zonder de bestanden ernaast uitlegt wat er mist, in plaats van als kale half-werkende pagina te verschijnen |
 | `los_bestand.js` | Dat nus-dashboard.html in zijn eentje een volwaardig dashboard is: plakken, datamap koppelen en zelf een teamexport maken, zonder buurbestanden |
+| `plakcontrole.js` | Dat een plaksel waarin een kwart of meer ontbreekt een waarschuwing geeft, dat weigeren niets opslaat, en dat de laatste plakactie terug te draaien is |
 | `opschonen.js` | Dat Beheer → Opschonen alleen blokkade-redenen van opgeloste storingen weggooit, en niet die van de lijst die als laatste niet geplakt was |
 | `subklachten.js` | De kaart "Welke subklachten tellen mee": dat een subklacht die ooit even in een plaksel stond en daarna verdween nog steeds terug te vinden is, dat een subklacht die wel in het filter staat maar nooit is gezien ook zichtbaar en verwijderbaar blijft, en dat de knoppen niet in de gedeelde export belanden |
 | `parser_volgorde.js` | Dat een blok ook gelezen wordt als de Instandhoudingsapp de velden in een andere volgorde zet — wat gebeurt op een smaller scherm — en dat de blokgrenzen dan nog steeds kloppen |
