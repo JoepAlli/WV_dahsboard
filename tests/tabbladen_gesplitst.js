@@ -11,7 +11,7 @@
 // dat de knoppen in de rest van het dashboard op het juiste tabblad uitkomen.
 const { chromium } = require('playwright');
 
-const BEHEER = ['backup-card', 'datamap-card', 'cleanup-card', 'static-export-card', 'wv-gebied-card'];
+const BEHEER = ['backup-card', 'datamap-card', 'cleanup-card', 'static-export-card'];
 const METING = ['capaciteit-card', 'status-streef-card', 'meetgaten-card', 'blokkade-card',
                 'bijna-verlopen-card', 'type-filter-card', 'subklachten-card'];
 
@@ -46,14 +46,18 @@ const METING = ['capaciteit-card', 'status-streef-card', 'meetgaten-card', 'blok
   });
   for (const id of BEHEER) check(`${id} hoort bij Beheer`, await paneelVan(id), 'beheer');
   for (const id of METING) check(`${id} hoort bij Meetafspraken`, await paneelVan(id), 'meetafspraken');
+  // Controle WV'er stond op Beheer, maar is geen beheer: het is een analyse
+  // van de werkverdeling, en de banner op Beheer belooft juist dat daar geen
+  // cijfers staan. Hoort bij Gebieden, waar de rest van die vraag ook staat.
+  check("Controle WV'er hoort bij Gebieden", await paneelVan('wv-gebied-card'), 'gebieden');
 
   console.log('\n--- en er staat niets anders op die twee tabbladen ---');
   // Komt er een kaart bij, dan moet daar een keuze voor gemaakt zijn; deze
   // controle dwingt dat die keuze hier wordt opgeschreven.
   const kaartenOp = (tab) => page.$$eval(
     `[data-tab-panel="${tab}"] > .card`, els => els.map(e => e.id).sort());
-  check('Beheer bevat precies die vijf', (await kaartenOp('beheer')).join(','), BEHEER.slice().sort().join(','));
-  check('Meetafspraken precies die zes', (await kaartenOp('meetafspraken')).join(','), METING.slice().sort().join(','));
+  check('Beheer bevat precies die vier', (await kaartenOp('beheer')).join(','), BEHEER.slice().sort().join(','));
+  check('Meetafspraken precies die zeven', (await kaartenOp('meetafspraken')).join(','), METING.slice().sort().join(','));
 
   console.log('\n--- Meetafspraken waarschuwt waar je aan zit ---');
   const banner = await page.$eval('[data-tab-panel="meetafspraken"] .panel-banner',
@@ -130,9 +134,18 @@ const METING = ['capaciteit-card', 'status-streef-card', 'meetgaten-card', 'blok
     check(`export: ${tab} is verborgen`,
       await exp.$eval(`.tab-btn[data-tab="${tab}"]`, e => e.classList.contains('hidden')), true);
   }
-  // En de WV'er-namen staan er niet in, ook niet in de broncode.
+  // En de WV'er-namen staan er niet in, ook niet in de broncode. Dit is de
+  // belangrijkste controle van dit bestand: het gaat om namen van collega's,
+  // en die mogen de gedeelde export nooit halen. Sinds de kaart op Gebieden
+  // staat — een tabblad dat in de export WEL zichtbaar is — leunt dat niet
+  // meer op een verborgen tabblad, maar alleen nog op deze twee grendels:
+  // renderWvGebiedCard schrijft niets, en CSS verbergt de kaart.
   check('export: geen WV\'er-namen in de HTML',
     await exp.$eval('#wv-gebied-body', e => e.innerHTML.trim()), '');
+  check('export: en de kaart is ook niet te zien',
+    await exp.$eval('#wv-gebied-card', e => getComputedStyle(e).display), 'none');
+  check('export: geen enkele WV\'er-naam in het hele bestand',
+    /Controle WV'er/.test(await exp.content()) && !/wv-gebied-body"[^>]*>\s*</.test(await exp.content()) ? 'namen gevonden' : 'schoon', 'schoon');
   check('export: geen paginafouten', errsExp.join(' ') || 'geen', 'geen');
   if (errsExp.length) fouten++;
   await exp.close();

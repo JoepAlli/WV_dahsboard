@@ -239,7 +239,7 @@
       <span class="panel-icon">🗺️</span>
       <div>
         <h2>Gebieden</h2>
-        <p>Waar het werk zit. Bovenaan de clusters: openstaande storingen die dicht bij elkaar liggen en dus in één rit kunnen worden ingepland. Daaronder het verloop per gebied en de werkvoorraad per plaats — handig om te zien waar het zich opstapelt.</p>
+        <p>Waar het werk zit. Bovenaan de clusters: openstaande storingen die dicht bij elkaar liggen en dus in één rit kunnen worden ingepland. Daaronder het verloop per gebied en de werkvoorraad per plaats — handig om te zien waar het zich opstapelt. Onderaan, dichtgeklapt, de werkverdeling per WV'er; die staat alleen in jouw eigen dashboard.</p>
       </div>
     </div>
 
@@ -294,6 +294,12 @@
       <p class="muted small">Hoeveel storingen er per plaats open staan, drukste bovenaan. Staat een plaats in meerdere gebiedscodes, dan klap je de plaatsnaam uit om te zien hoe het daarbinnen verdeeld is.</p>
       <div id="gebied-plaatsen-body" class="table-scroll"></div>
     </section>
+
+    <details class="card details-card" id="wv-gebied-card">
+      <summary>🔍 Controle WV'er</summary>
+      <p class="muted small details-body-header">Werkverdeling per WV'er: hoeveel storingen ieder nu open heeft staan over alle regio's samen, met daarnaast de uitsplitsing per regio zodat je ziet wáár dat werk ligt. Het aandeel is het aandeel in het werk dat bij deze WV'ers ligt. Alleen zichtbaar in jouw eigen dashboard, niet in de gedeelde teamexport.</p>
+      <div id="wv-gebied-body" class="table-scroll"></div>
+    </details>
   </section>
 
   <section class="tab-panel hidden" id="section-overleg" data-tab-panel="overleg" role="tabpanel" aria-labelledby="tab-btn-overleg" tabindex="0">
@@ -487,7 +493,7 @@
 
     <section class="card" id="cleanup-card">
       <h2>🧹 Opschonen</h2>
-      <p class="muted small">Verwijdert blokkade-redenen (Aannemerij/Naar Aanleg/Uitvoerder/Onderzoek loopt) van orders die niet meer voorkomen in de meest recente week. Weekgegevens zelf blijven altijd bewaard.</p>
+      <p class="muted small">Verwijdert blokkade-redenen (Aannemerij/Naar Aanleg/Uitvoerder/Onderzoek loopt) van orders die niet meer voorkomen op de laatste meetdag — dus van storingen die zijn opgelost. Beide lijsten van die dag tellen mee, NUS-storingen én klantaanvragen. De opgeslagen updates blijven altijd bewaard, en de blokkades in de metingen van vroeger ook: die zitten in de updates zelf, niet in deze aantekeningen.</p>
       <div class="input-row">
         <button id="cleanup-btn" class="btn-link">Oude statusdata opschonen…</button>
         <span id="cleanup-status" class="muted small"></span>
@@ -502,12 +508,6 @@
         <span id="export-static-status" class="muted small"></span>
       </div>
     </section>
-
-    <details class="card details-card" id="wv-gebied-card">
-      <summary>🔍 Controle WV'er</summary>
-      <p class="muted small details-body-header">Werkverdeling per WV'er: hoeveel storingen ieder nu open heeft staan over alle regio's samen, met daarnaast de uitsplitsing per regio zodat je ziet wáár dat werk ligt. Het aandeel is het aandeel in het werk dat bij deze WV'ers ligt. Alleen zichtbaar in jouw eigen dashboard, niet in de gedeelde teamexport.</p>
-      <div id="wv-gebied-body" class="table-scroll"></div>
-    </details>
 
   </section>
 

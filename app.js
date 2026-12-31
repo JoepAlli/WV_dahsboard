@@ -3968,6 +3968,12 @@ function renderWvGebiedCard() {
   // zelf is in de export ook via CSS verborgen (zie .static-export
   // #wv-gebied-card), maar dit zorgt ervoor dat de namen sowieso nooit in de
   // HTML terechtkomen, ongeacht CSS.
+  //
+  // Deze regel is de enige echte grendel. De kaart stond op Beheer, een
+  // tabblad dat in de export verborgen is, en leunde daar stilzwijgend op;
+  // sinds hij op Gebieden staat — dat wél zichtbaar is — is dat weg. Haal
+  // deze regel dus nooit weg omdat "de kaart toch verborgen is": het gaat om
+  // namen van collega's in een bestand dat rondgaat.
   if (isStaticExport) { container.innerHTML = ''; return; }
   const { rijen, regios, openTotaal, openMetWv } = buildWvStats();
   if (rijen.length === 0) {
@@ -7465,15 +7471,23 @@ function buildWeekSummaryText() {
 }
 
 // Verwijdert blokkade-reden-aantekeningen van orders die niet meer voorkomen
-// in de meest recente week — voorkomt dat dit mapje onbeperkt blijft groeien
+// in de meest recente stand — voorkomt dat dit mapje onbeperkt blijft groeien
 // met aantekeningen bij storingen die allang zijn afgesloten. De
 // weekgegevens zelf blijven altijd bewaard.
+//
+// "De meest recente stand" is de laatste DAG, niet de laatste plakactie. Dat
+// onderscheid is het verschil tussen opruimen en dataverlies: er staan twee
+// plakacties per dag (NUS-storingen en klantaanvragen), en de laatste daarvan
+// bevat maar één van die twee lijsten. Wie naar die ene plakactie kijkt, ziet
+// de hele andere lijst als "bestaat niet meer" en gooit de blokkade-redenen
+// weg van storingen die gewoon openstaan. chronoSnapshots voegt de lijsten van
+// één dag samen en lost dat op.
 function cleanupOldStatusData() {
-  const latestOf = (snapshots) => {
-    if (snapshots.length === 0) return [];
-    return snapshots.slice().sort((a, b) => a.week.localeCompare(b.week)).pop().storingen;
-  };
-  const liveOrders = new Set(latestOf(state.snapshots).map(s => s.order));
+  const dagen = chronoSnapshots();
+  // Zonder data valt er niets op te schonen. Zonder deze grens zou een leeg
+  // dashboard elke aantekening als verouderd zien en alles wissen.
+  if (dagen.length === 0) return { blockRemoved: [] };
+  const liveOrders = new Set(dagen[dagen.length - 1].storingen.map(s => s.order));
 
   const blockRemoved = [];
   Object.keys(state.ovBlockStatus).forEach(order => {
