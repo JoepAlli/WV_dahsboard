@@ -53,6 +53,13 @@ zit.
 staat kant-en-klaar in Git; je hoeft niets te bouwen en Node is er niet voor
 nodig. Verandert er niets aan de code, dan hoef je dit ook niet te doen.
 
+**In de gedeelde map horen maar vier dingen:** `nus-dashboard.html`,
+`nus-data.json`, `nus-instellingen.json` en dit document. De rest hoort in Git
+en niet daar — `index.html` al helemaal niet, want dat is het bestand waar
+iemand op klikt en dat zonder zijn buurbestanden niet werkt. Die twee
+JSON-bestanden zijn je historie en staan níét in Git: dat is het enige in die
+map dat niet terug te halen is.
+
 > **Let op bij delen.** Een HTML-bestand uit een SharePoint-bibliotheek wordt
 > gedownload, niet als pagina geopend; en wie alleen `index.html` downloadt
 > houdt een kale pagina over die nergens op reageert. Het dashboard zegt dat
@@ -172,39 +179,63 @@ historie ís de waarde.
 
 ## 5. De overdracht zelf
 
-> **Iemand anders laten kijken of meewerken.** Stuur nooit alleen
-> `index.html` door, en laat niemand het bestand openen in de webweergave van
-> SharePoint of OneDrive: die serveert alleen die ene pagina en niet
-> `style.css` en `app.js` ernaast. Het dashboard zegt dat tegenwoordig zelf,
-> maar het scheelt uitleg.
->
-> - **Alleen kijken:** Beheer → *Delen met je team* → *Exporteer
->   interactief dashboard*. Dat is één bestand met alles erin; dubbelklikken
->   en klaar.
-> - **Meewerken:** de hele map (`index.html`, `style.css`, `app.js`,
->   `export-template.js`) op de eigen computer, en `index.html` daarvandaan
->   openen. Daarna kan die persoon via Beheer → *Datamap* dezelfde map
->   kiezen. Spreek wel af dat één iemand plakt.
+### Iemand anders laten kijken of meewerken
+
+Er is één regel die alles eenvoudig houdt: **geef `nus-dashboard.html` door, en
+nooit `index.html`.** Dat ene bestand draagt alles in zich. `index.html` werkt
+alleen met `style.css`, `app.js` en `export-template.js` ernaast, en is precies
+het bestand waar iemand instinctief op klikt — met een kale, half werkende
+pagina als resultaat. Het dashboard legt dat tegenwoordig zelf uit, maar het is
+beter om het niet te laten gebeuren.
+
+| | Geef door | Wat die persoon kan |
+|---|---|---|
+| **Alleen kijken** | De teamexport: Beheer → *Delen met je team* | Filteren, sorteren, lijsten bekijken. Geen WV'er-namen. Bevriest op de dag van de export. |
+| **Meewerken** | `nus-dashboard.html` + toegang tot de datamap | Alles, inclusief plakken. Ziet wél de WV'er-vergelijking. |
+
+Drie dingen die misgaan als je ze niet zegt:
+
+1. **Laat het bestand downloaden en lokaal openen.** Niet openen vanuit de
+   webweergave van SharePoint of OneDrive. Het rendert daar wel, maar wat
+   iemand daar plakt wordt opgeslagen onder `alliander.sharepoint.com` — een
+   compleet andere opslag dan de lokale kopie. Die plaksels komen dus nooit bij
+   de rest terecht.
+2. **Eerst de datamap koppelen, dan pas plakken.** Bij het opstarten wint de
+   kant met de nieuwste momentopname. Heeft iemand eerst iets geplakt, dan is
+   díé browser de nieuwste — en schrijft het dashboard dat ene plakje over de
+   hele historie in de map heen.
+3. **Spreek af dat één iemand plakt.** Zijn er twee gekoppeld en plakken ze
+   allebei, dan overschrijft de laatste de ander. Er wordt niets samengevoegd.
+
+Gebruik **Chrome of Edge**. In Firefox en Safari bestaat de map-koppeling niet.
+
+### De overdracht aan een opvolger
 
 **Als er een datamap gekoppeld is** (de makkelijke weg):
 
-1. Geef de projectmap door, of wijs de opvolger de map in Git aan.
-2. Zorg dat de opvolger bij dezelfde datamap kan (OneDrive/Teams-rechten).
-3. Laat de opvolger `index.html` openen, naar Beheer → *Datamap* gaan en
-   diezelfde map kiezen. De hele historie en alle instellingen komen mee.
+1. Zorg dat de opvolger bij dezelfde datamap kan (OneDrive/Teams-rechten).
+2. Geef `nus-dashboard.html` door, of wijs de gedeelde map aan waar het staat.
+3. Laat de opvolger het bestand downloaden, openen, naar Beheer → *Datamap*
+   gaan en diezelfde map kiezen. De hele historie en alle instellingen komen
+   mee.
 4. Loop samen één keer de dagelijkse routine door.
 
 **Zonder datamap:**
 
-1. Maak een verse back-up (`Exporteer back-up`).
+1. Maak een verse back-up (Beheer → *Exporteer back-up*).
 2. Zet die in de gedeelde map van het team, met de datum in de naam.
-3. Geef de hele projectmap door.
-4. Laat de opvolger `index.html` openen en de back-up importeren via
-   Beheer → Back-up.
+3. Geef `nus-dashboard.html` door.
+4. Laat de opvolger dat openen en de back-up importeren via Beheer → Back-up.
 5. Loop samen één keer de dagelijkse routine door.
 
-Dat laatste punt is in beide gevallen het belangrijkste, en belangrijker dan dit
-document: de valkuil zit in het plakken, niet in de techniek.
+**Gaat de opvolger ook aan de code werken**, dan is daarnaast de map uit Git
+nodig — met `index.html`, `app.js`, `style.css`, `scripts/` en `tests/`.
+Dat is een losse stap en niet nodig om het dashboard te gebruiken. Zie
+hoofdstuk 7 voor wat er in die map staat.
+
+Die laatste stap — samen één keer de routine doorlopen — is in beide gevallen
+het belangrijkste, en belangrijker dan dit document: de valkuil zit in het
+plakken, niet in de techniek.
 
 > **Privacy:** de data bevat namen van collega's en adressen van klanten. Die
 > hoort binnen Alliander te blijven. OneDrive, Teams en SharePoint zijn prima;
