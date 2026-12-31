@@ -41,7 +41,7 @@ IndexedDB en sluit af met `ALLES GOED` of het aantal mislukte controles.
 | `losse_pagina.js` | Dat index.html zonder de bestanden ernaast uitlegt wat er mist, in plaats van als kale half-werkende pagina te verschijnen |
 | `los_bestand.js` | Dat nus-dashboard.html in zijn eentje een volwaardig dashboard is: plakken, datamap koppelen en zelf een teamexport maken, zonder buurbestanden |
 | `opschonen.js` | Dat Beheer → Opschonen alleen blokkade-redenen van opgeloste storingen weggooit, en niet die van de lijst die als laatste niet geplakt was |
-| `subklachten.js` | Dat een subklacht die ooit even in een plaksel stond en daarna verdween, nog steeds terug te vinden is — ook als hij nooit in het type-filter heeft gestaan |
+| `subklachten.js` | De kaart "Welke subklachten tellen mee": dat een subklacht die ooit even in een plaksel stond en daarna verdween nog steeds terug te vinden is, dat een subklacht die wel in het filter staat maar nooit is gezien ook zichtbaar en verwijderbaar blijft, en dat de knoppen niet in de gedeelde export belanden |
 | `parser_volgorde.js` | Dat een blok ook gelezen wordt als de Instandhoudingsapp de velden in een andere volgorde zet — wat gebeurt op een smaller scherm — en dat de blokgrenzen dan nog steeds kloppen |
 | `tabbladen_gesplitst.js` | Dat elke instellingenkaart op het juiste van de twee tabbladen staat, dat oude links naar `#/instellingen` blijven werken en dat beide tabbladen in de teamexport verborgen zijn |
 | `alles.js` | Geen test, maar de loper die alle bovenstaande tests achter elkaar draait |

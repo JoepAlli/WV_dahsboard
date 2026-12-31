@@ -313,10 +313,18 @@ Meetafspraken → *Doorlooptijd-normen*.
 **Regio-indeling:** ZZE9A/B en ZZE10A/B zijn Haarlem, ZZE5 t/m ZZE8 zijn Leiden,
 de rest is Overig.
 
-**Het type-filter bepaalt wat meetelt.** Alleen types die in Meetafspraken →
-*Type-filter* staan, tellen mee in de cijfers. Komt er een nieuw storingstype
-bij in de Instandhoudingsapp, dan moet je het hier toevoegen, anders is het
-onzichtbaar. Het dashboard meldt onbekende types.
+**Het type-filter bepaalt wat meetelt.** Alleen subklachten die in
+Meetafspraken → *Welke subklachten tellen mee* zijn aangevinkt, tellen mee in
+de cijfers. De rest blijft overal buiten — geen tegel, geen boxplot, geen
+werklijst — en daar krijg je verder geen signaal over. Die kaart laat daarom
+elke subklacht zien die ooit in een plaksel heeft gestaan, wat niet meetelt
+bovenaan, met het aantal orders dat je daarmee bent misgelopen. Eén klik haalt
+'m alsnog binnen.
+
+Kijk daar dus even wanneer je een kwartaal- of jaaroverzicht maakt. De
+subklacht komt in de Instandhoudingsapp uit een keuzemenu, dus er zitten geen
+tikfouten tussen: duikt er een onbekende op, dan is er een keuze aan dat menu
+toegevoegd, en dan is het aan jou of dat werk meetelt.
 
 **De werklijst is de voordeur.** Alles wat om actie vraagt staat op Data in één
 lijst, met de reden erbij. Wat je hebt afgehandeld markeer je daar als gezien,

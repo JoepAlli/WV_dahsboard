@@ -7124,25 +7124,6 @@ async function updateStorageUsage() {
 
 /* ---------- Rendering: type-filter & regio-filters ---------- */
 
-// Configuratie (bij "Meetafspraken"): de lijst met meetellende types zelf.
-function renderTypeWhitelist() {
-  const listEl = document.getElementById('type-whitelist');
-  if (state.typeWhitelist.length === 0) {
-    listEl.innerHTML = '<p class="empty-note">Geen types ingesteld — alle storingen worden genegeerd totdat je er een toevoegt.</p>';
-    return;
-  }
-  listEl.innerHTML = state.typeWhitelist.map(t => `
-    <span class="type-chip">${esc(t)}<button class="remove-type" data-type="${esc(t)}" title="Verwijderen">×</button></span>
-  `).join('');
-  listEl.querySelectorAll('.remove-type').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      state.typeWhitelist = state.typeWhitelist.filter(t => t !== btn.dataset.type);
-      await saveTypeWhitelist(state.typeWhitelist);
-      renderDashboardFromState();
-    });
-  });
-}
-
 // Elke subklacht die ooit in een plaksel heeft gestaan, met hoeveel orders en
 // wanneer voor het eerst en het laatst.
 //
@@ -7171,6 +7152,13 @@ function buildSubklachten() {
     if (sn.week < r.eerst) r.eerst = sn.week;
     if (sn.week > r.laatst) r.laatst = sn.week;
   }));
+  // Een subklacht die in het filter staat maar nog nooit is langsgekomen hoort
+  // er óók bij. Anders is hij nergens te zien en dus ook niet te verwijderen —
+  // en dat gebeurt: handmatig toegevoegde types, of types die alleen in een
+  // meetperiode van vóór je eerste plaksel voorkwamen.
+  state.typeWhitelist.forEach(t => {
+    if (!per.has(t)) per.set(t, { type: t, orders: new Set(), eerst: null, laatst: null });
+  });
   const rijen = Array.from(per.values())
     .map(r => ({ type: r.type, orders: r.orders.size, eerst: r.eerst, laatst: r.laatst, telt: state.typeWhitelist.includes(r.type) }))
     // Wat niet meetelt eerst: dat is waar je naar kijkt. Daarbinnen op aantal,
@@ -7180,47 +7168,73 @@ function buildSubklachten() {
   return { rijen, buiten, ordersBuiten: buiten.reduce((n, r) => n + r.orders, 0) };
 }
 
-function renderSubklachtenCard() {
-  const el = document.getElementById('subklachten-body');
+// De enige plek waar je ziet én bepaalt welke subklachten in de cijfers zitten.
+// Dit was twee kaarten: een rijtje chips met wat meetelde, en daaronder een
+// tabel met alles wat ooit was geplakt. Die vertelden half hetzelfde verhaal en
+// je moest ze naast elkaar leggen om de vraag te beantwoorden waar het om gaat:
+// wat zit er NIET in. Nu staat alles in één tabel, met het buitengesloten werk
+// bovenaan.
+function renderTypeFilterCard() {
+  const el = document.getElementById('type-filter-body');
   if (!el) return;
   const { rijen, buiten, ordersBuiten } = buildSubklachten();
   if (rijen.length === 0) {
-    el.innerHTML = '<p class="muted small">Nog niets geplakt, dus nog geen subklachten gezien.</p>';
+    el.innerHTML = '<p class="empty-note">Nog niets geplakt en nog geen subklacht ingesteld. Zolang deze lijst leeg is telt geen enkele storing mee.</p>';
     return;
   }
 
+  // De kop telt alleen subklachten die echt zijn langsgekomen. Regels die wel
+  // in het filter staan maar nooit zijn geplakt horen niet in een zin over
+  // "wat je hebt geplakt"; die krijgen hun eigen zinnetje erachter.
+  const gezien = rijen.filter(r => r.orders > 0);
+  const nooit = rijen.length - gezien.length;
+  const staart = nooit === 0 ? ''
+    : ` <span class="muted">Daarnaast ${nooit === 1 ? 'staat 1 subklacht' : `staan ${nooit} subklachten`} wel in je filter maar ${nooit === 1 ? 'is die' : 'zijn die'} nog nooit langsgekomen.</span>`;
   const kop = buiten.length === 0
-    ? `<p class="prognose-headline">Alle <strong>${rijen.length}</strong> subklachten die je ooit hebt geplakt tellen mee. Er valt niets buiten de boot.</p>`
-    : `<p class="prognose-headline"><strong>${buiten.length}</strong> van de ${rijen.length} subklachten ${buiten.length === 1 ? 'telt' : 'tellen'} niet mee, samen <strong>${ordersBuiten}</strong> order${ordersBuiten === 1 ? '' : 's'}. Die ${ordersBuiten === 1 ? 'is' : 'zijn'} nooit in een tegel, grafiek of lijst verschenen.</p>`;
+    ? `<p class="prognose-headline">Alle <strong>${gezien.length}</strong> subklachten die je ooit hebt geplakt tellen mee. Er valt niets buiten de boot.${staart}</p>`
+    : `<p class="prognose-headline"><strong>${buiten.length}</strong> van de ${gezien.length} subklachten die je ooit hebt geplakt ${buiten.length === 1 ? 'telt' : 'tellen'} niet mee, samen <strong>${ordersBuiten}</strong> order${ordersBuiten === 1 ? '' : 's'}. Die ${ordersBuiten === 1 ? 'is' : 'zijn'} nooit in een tegel, grafiek of lijst verschenen.${staart}</p>`;
+
+  // Een subklacht die wél in het filter staat maar nooit is langsgekomen krijgt
+  // streepjes in plaats van datums. Dat is geen fout: hij staat klaar voor het
+  // geval hij opduikt.
+  const dag = (d) => d ? esc(fmtDag(d, true)) : '<span class="muted">—</span>';
+  const knop = (r) => {
+    if (isStaticExport) return `<span class="muted small">${r.telt ? 'telt mee' : 'telt niet mee'}</span>`;
+    return r.telt
+      // Stil kruisje voor wat al meetelt, een woord voor wat erbuiten valt. Die
+      // tweede is de actie die je wilt zien; de eerste zoek je pas als je 'm
+      // nodig hebt, en zes keer "niet meer meetellen" overschreeuwt de tabel.
+      ? `<button class="btn-link knop-stil verwijder-subklacht" data-type="${esc(r.type)}" title="Niet meer laten meetellen">×</button>`
+      : `<button class="btn-link add-subklacht" data-type="${esc(r.type)}">laten meetellen</button>`;
+  };
 
   const lichaam = rijen.map(r => `<tr${r.telt ? '' : ' class="subklacht-buiten"'}>
       <td>${esc(r.type)}</td>
+      <td class="num">${r.telt ? '<span title="Telt mee in alle cijfers">✓</span>' : ''}</td>
       <td class="num">${r.orders}</td>
-      <td>${esc(fmtDag(r.eerst, true))}</td>
-      <td>${esc(fmtDag(r.laatst, true))}</td>
-      <td>${r.telt
-        ? '<span class="muted small">telt mee</span>'
-        : (isStaticExport
-          ? '<span class="muted small">telt niet mee</span>'
-          : `<button class="btn-link add-subklacht" data-type="${esc(r.type)}">laten meetellen</button>`)}</td>
+      <td>${dag(r.eerst)}</td>
+      <td>${dag(r.laatst)}</td>
+      <td>${knop(r)}</td>
     </tr>`).join('');
 
   el.innerHTML = `${kop}
     <div class="table-scroll">
       <table>
-        <thead><tr><th>Subklacht</th><th class="num">Orders</th><th>Eerst gezien</th><th>Laatst gezien</th><th></th></tr></thead>
+        <thead><tr><th>Subklacht</th><th class="num">Telt mee</th><th class="num">Orders</th><th>Eerst gezien</th><th>Laatst gezien</th><th></th></tr></thead>
         <tbody>${lichaam}</tbody>
       </table>
     </div>
-    <p class="muted small">Geteld over alles wat je ooit hebt geplakt, dus ook over storingen die allang zijn opgelost. Klantaanvragen staan er niet bij: die vallen met opzet buiten het type-filter. De subklacht wordt in de Instandhoudingsapp uit een keuzemenu gekozen, dus deze lijst is eindig en er staan geen verschrijvingen in: verschijnt er een subklacht die je nog niet kende, dan is er een keuze aan dat menu toegevoegd. Dan is het aan jou om te bepalen of die meetelt — gebeurt er niets, dan blijft hij buiten elk cijfer.</p>`;
+    <p class="muted small">Geteld over alles wat je ooit hebt geplakt, dus ook over storingen die allang zijn opgelost. Klantaanvragen staan er niet bij: die vallen met opzet buiten dit filter. De subklacht wordt in de Instandhoudingsapp uit een keuzemenu gekozen, dus deze lijst is eindig en er staan geen verschrijvingen in: verschijnt er een subklacht die je nog niet kende, dan is er een keuze aan dat menu toegevoegd. Dan is het aan jou om te bepalen of die meetelt — gebeurt er niets, dan blijft hij buiten elk cijfer.</p>`;
 
-  el.querySelectorAll('.add-subklacht').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      if (!state.typeWhitelist.includes(btn.dataset.type)) state.typeWhitelist.push(btn.dataset.type);
-      await saveTypeWhitelist(state.typeWhitelist);
-      renderDashboardFromState();
-    });
-  });
+  const herteken = async () => { await saveTypeWhitelist(state.typeWhitelist); renderDashboardFromState(); };
+  el.querySelectorAll('.add-subklacht').forEach(btn => btn.addEventListener('click', async () => {
+    if (!state.typeWhitelist.includes(btn.dataset.type)) state.typeWhitelist.push(btn.dataset.type);
+    await herteken();
+  }));
+  el.querySelectorAll('.verwijder-subklacht').forEach(btn => btn.addEventListener('click', async () => {
+    state.typeWhitelist = state.typeWhitelist.filter(t => t !== btn.dataset.type);
+    await herteken();
+  }));
 }
 
 // Eén invoerveld per status, met de gemeten mediaan als grijze hint ernaast.
@@ -7397,8 +7411,7 @@ function renderDashboardFromState() {
   const latestVisible = typeFiltered(latest.storingen);
   const previousVisible = previous ? typeFiltered(previous.storingen) : null;
 
-  renderTypeWhitelist();
-  renderSubklachtenCard();
+  renderTypeFilterCard();
   renderStatusStreefCard();
   renderBlokkadeUitsluitenCard();
   renderMeetGatenCard();
@@ -7538,8 +7551,7 @@ const MAP_TIJDSLIMIET_MS = 20000;
 function tekenAllesNaLaden() {
   if (state.snapshots.length > 0) { renderDashboardFromState(); return; }
   setDashboardEmpty('dashboard', 'dashboard-empty', true);
-  renderTypeWhitelist();
-  renderSubklachtenCard();
+  renderTypeFilterCard();
   renderStatusStreefCard();
   renderBlokkadeUitsluitenCard();
   renderMeetGatenCard();

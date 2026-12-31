@@ -1515,3 +1515,16 @@ tr.detail-row > td {
 /* Klantaanvragen die er sinds de vorige update bij zijn gekomen. */
 tr.klant-nieuw > td { background: color-mix(in srgb, var(--brand-highlight) 55%, var(--surface-1)); }
 .klant-termijn { white-space: nowrap; }
+
+/* Een actie die er wel moet zijn maar niet om aandacht hoeft te vragen: het
+   kruisje waarmee je een subklacht uit het type-filter haalt. Staat op elke
+   meetellende regel, dus in de volle btn-link-kleur zou het de tabel
+   overstemmen en de regels verdringen waar het juist om gaat. */
+.btn-link.knop-stil {
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 2px 8px;
+}
+.btn-link.knop-stil:hover { color: var(--text-primary); }

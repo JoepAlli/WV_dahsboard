@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 
 const BEHEER = ['backup-card', 'datamap-card', 'cleanup-card', 'static-export-card'];
 const METING = ['capaciteit-card', 'status-streef-card', 'meetgaten-card', 'blokkade-card',
-                'bijna-verlopen-card', 'type-filter-card', 'subklachten-card'];
+                'bijna-verlopen-card', 'type-filter-card'];
 
 (async () => {
   let fouten = 0;
@@ -57,7 +57,7 @@ const METING = ['capaciteit-card', 'status-streef-card', 'meetgaten-card', 'blok
   const kaartenOp = (tab) => page.$$eval(
     `[data-tab-panel="${tab}"] > .card`, els => els.map(e => e.id).sort());
   check('Beheer bevat precies die vier', (await kaartenOp('beheer')).join(','), BEHEER.slice().sort().join(','));
-  check('Meetafspraken precies die zeven', (await kaartenOp('meetafspraken')).join(','), METING.slice().sort().join(','));
+  check('Meetafspraken precies die zes', (await kaartenOp('meetafspraken')).join(','), METING.slice().sort().join(','));
 
   console.log('\n--- Meetafspraken waarschuwt waar je aan zit ---');
   const banner = await page.$eval('[data-tab-panel="meetafspraken"] .panel-banner',

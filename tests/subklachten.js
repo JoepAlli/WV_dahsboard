@@ -63,6 +63,12 @@ const DAGEN = [
   await page.waitForTimeout(700);
 
   await page.click('.tab-btn[data-tab="meetafspraken"]');
+  // Het dashboard begint met zes standaard-subklachten in het filter. Die
+  // horen er in het echt thuis, maar maken deze fixture onnavolgbaar: ze
+  // leveren allemaal een regel op met streepjes ("staat in je filter, nooit
+  // gezien"). Hier eerst leeghalen, zodat de getallen hieronder precies de
+  // vier zijn die de fixture plakt.
+  await page.evaluate(async () => { state.typeWhitelist = []; await saveTypeWhitelist([]); });
   for (const t of [OV, TWEEDE]) {
     await page.fill('#new-type-input', t);
     await page.click('#add-type-btn');
@@ -103,20 +109,20 @@ const DAGEN = [
   console.log('\n--- wat buiten het filter valt staat bovenaan ---');
   await page.click('.tab-btn[data-tab="meetafspraken"]');
   await page.waitForTimeout(400);
-  const volgorde = await page.$$eval('#subklachten-body tbody tr', els =>
+  const volgorde = await page.$$eval('#type-filter-body tbody tr', els =>
     els.map(e => ({ type: e.children[0].textContent.trim(), buiten: e.classList.contains('subklacht-buiten') })));
   check('vier regels op het scherm', volgorde.length, 4);
   check('de eerste twee vallen buiten het filter', volgorde.slice(0, 2).every(r => r.buiten), true);
   check('en de laatste twee niet', volgorde.slice(2).some(r => r.buiten), false);
   check('het drukste buiten-filter type staat vooraan', volgorde[0].type, VEEL);
 
-  const kop = await page.$eval('#subklachten-body .prognose-headline', e => e.textContent.replace(/\s+/g, ' ').trim());
+  const kop = await page.$eval('#type-filter-body .prognose-headline', e => e.textContent.replace(/\s+/g, ' ').trim());
   console.log('   ', kop);
   check('de kop noemt hoeveel er buiten vallen', /2 van de 4/.test(kop), true);
   check('en hoeveel orders dat zijn', /4 orders/.test(kop), true);
 
   console.log('\n--- één klik haalt een subklacht binnen ---');
-  await page.click(`#subklachten-body .add-subklacht[data-type="${VEEL}"]`);
+  await page.click(`#type-filter-body .add-subklacht[data-type="${VEEL}"]`);
   await page.waitForTimeout(600);
   const na = await page.evaluate(() => {
     const r = buildSubklachten();
@@ -126,6 +132,37 @@ const DAGEN = [
   check('staat nu in het type-filter', na.inFilter, true);
   check('dus nog één subklacht buiten', na.buiten, 1);
   check('en nog één order die niet meetelt', na.ordersBuiten, 1);
+
+  console.log('\n--- en één klik haalt er ook weer een uit ---');
+  // Deze knop zat vroeger op de losse chips-kaart. Nu die twee kaarten zijn
+  // samengevoegd moet hij hier staan, anders is wat meetelt niet meer af te
+  // zetten zonder de opslag te bewerken.
+  await page.click(`#type-filter-body .verwijder-subklacht[data-type="${VEEL}"]`);
+  await page.waitForTimeout(600);
+  check('staat weer buiten het filter',
+    await page.evaluate(() => state.typeWhitelist.includes('Veel voorkomend maar niet gefilterd')), false);
+  check('en de rij staat er nog steeds', await page.$$eval('#type-filter-body tbody tr', e => e.length), 4);
+
+  console.log('\n--- een subklacht die in het filter staat maar nooit is gezien ---');
+  // Handmatig toegevoegd, of uit een tijd van vóór je eerste plaksel. Zonder
+  // deze regel is hij nergens te zien en dus ook niet meer te verwijderen.
+  await page.fill('#new-type-input', 'Nooit voorgekomen subklacht');
+  await page.click('#add-type-btn');
+  await page.waitForTimeout(600);
+  const spook = await page.$$eval('#type-filter-body tbody tr', els => {
+    const r = els.find(e => e.children[0].textContent.trim() === 'Nooit voorgekomen subklacht');
+    return r ? { orders: r.children[2].textContent.trim(), eerst: r.children[3].textContent.trim(),
+                 knop: !!r.querySelector('.verwijder-subklacht') } : null;
+  });
+  check('staat in de lijst', !!spook, true);
+  check('met nul orders', spook && spook.orders, '0');
+  check('en een streepje in plaats van een datum', spook && spook.eerst, '—');
+  check('en is gewoon te verwijderen', spook && spook.knop, true);
+  await page.click('#type-filter-body .verwijder-subklacht[data-type="Nooit voorgekomen subklacht"]');
+  await page.waitForTimeout(600);
+  check('weg uit het filter',
+    await page.evaluate(() => state.typeWhitelist.includes('Nooit voorgekomen subklacht')), false);
+  check('en weg uit de lijst', await page.$$eval('#type-filter-body tbody tr', e => e.length), 4);
 
   console.log('\n--- klantaanvragen horen er niet bij ---');
   // Die vallen met opzet buiten het type-filter; ze hier als "telt niet mee"
@@ -164,7 +201,8 @@ Datum uitvoering onbekend`);
   await exp.goto('file://' + pad);
   await exp.waitForTimeout(800);
   check('export: dezelfde telling', await exp.evaluate(() => buildSubklachten().rijen.length), 4);
-  check('export: maar niets om op te klikken', await exp.$$eval('#subklachten-body .add-subklacht', e => e.length), 0);
+  check('export: maar niets om op te klikken', await exp.$$eval('#type-filter-body .add-subklacht', e => e.length), 0);
+  check('export: ook niets om uit te zetten', await exp.$$eval('#type-filter-body .verwijder-subklacht', e => e.length), 0);
   check('export: geen paginafouten', errsExp.join(' ') || 'geen', 'geen');
   if (errsExp.length) fouten++;
   await exp.close();

@@ -595,19 +595,13 @@
     </section>
 
     <section class="card" id="type-filter-card">
-      <h2>🏷️ Type-filter — OV NUSsen</h2>
-      <p class="muted small">Alleen storingen met een type hieronder tellen mee in het OV NUSsen-dashboard.</p>
-      <div id="type-whitelist"></div>
+      <h2>🏷️ Welke subklachten tellen mee</h2>
+      <p class="muted small">Wat de Instandhoudingsapp "subklacht" noemt, heet in dit dashboard ook wel "type". Alleen de subklachten die meetellen zitten in de cijfers; de rest blijft overal buiten — geen tegel, geen boxplot, geen werklijst. De lijst bevat elke subklacht die ooit in een plaksel heeft gestaan, dus ook die van maanden geleden, zodat je kunt zien wat er stilletjes buiten je cijfers is gebleven.</p>
+      <div id="type-filter-body"></div>
       <div class="input-row">
-        <input type="text" id="new-type-input" placeholder="Nieuw type handmatig toevoegen…">
+        <input type="text" id="new-type-input" placeholder="Subklacht handmatig toevoegen…">
         <button id="add-type-btn" class="btn-link">Toevoegen</button>
       </div>
-    </section>
-
-    <section class="card" id="subklachten-card">
-      <h2>📋 Alle subklachten die je ooit hebt geplakt</h2>
-      <p class="muted small">Wat de Instandhoudingsapp "subklacht" noemt, heet hierboven "type". Staat een subklacht niet in het type-filter, dan telt hij nergens mee — en dat merk je alleen op de dag dat hij in je laatste plaksel stond. Hier staan ze allemaal, ook die van maanden geleden, zodat je kunt zien wat er stilletjes buiten je cijfers is gebleven.</p>
-      <div id="subklachten-body"></div>
     </section>
 
   </section>
